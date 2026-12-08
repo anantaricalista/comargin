@@ -42,6 +42,8 @@ nominal deal nol. Filter periode dashboard dan laporan menggunakan tanggal
 mulai proyek. Laporan PDF menggunakan TCPDF, dengan rekap keseluruhan pada
 halaman pertama dan setiap proyek dimulai pada halaman baru. Rekap mencakup
 proyek yang dibatalkan; margin gabungan adalah total laba dibagi total deal.
+Halaman laporan menampilkan ringkasan sesuai filter yang diterapkan; rincian
+tahapan dan beban dapat dibuka per proyek. Ekspor PDF memakai filter tersebut.
 Foto lampiran JPG/PNG tahapan dan beban disematkan setelah rekap masing-masing
 proyek, terpisah menurut jenis bukti dan maksimal empat gambar per halaman.
 PNG transparan memerlukan ekstensi GD atau Imagick. Dokumen PDF dan gambar
