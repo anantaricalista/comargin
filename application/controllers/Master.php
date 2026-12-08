@@ -25,7 +25,7 @@ class Master extends MY_Controller
     public function index($type = 'klien')
     {
         $info = $this->type($type);
-        $this->render('comargin/master_list', array(
+        $this->render('master_list', array(
             'type' => $type, 'info' => $info,
             'items' => $this->db->order_by('name')->get($info['table'])->result_array()
         ));
@@ -61,7 +61,7 @@ class Master extends MY_Controller
                 }
             }
         }
-        $this->render('comargin/master_form', array('type' => $type, 'info' => $info, 'item' => $item));
+        $this->render('master_form', array('type' => $type, 'info' => $info, 'item' => $item));
     }
 
     public function delete($type, $id)

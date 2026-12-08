@@ -31,6 +31,6 @@ class Dashboard extends MY_Controller
             }
         }
         $can_profit = $this->can_profit();
-        $this->render('comargin/dashboard', compact('rows', 'summary', 'filters', 'can_profit'));
+        $this->render('dashboard', compact('rows', 'summary', 'filters', 'can_profit'));
     }
 }

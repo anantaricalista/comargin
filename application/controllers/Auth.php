@@ -23,7 +23,7 @@ class Auth extends CI_Controller
                 redirect('auth');
             }
         }
-        $this->load->view('comargin/login');
+        $this->load->view('login');
     }
 
     public function logout()

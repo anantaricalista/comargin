@@ -23,6 +23,6 @@ class Account extends MY_Controller
                 redirect('dashboard');
             }
         }
-        $this->render('comargin/password', compact('error'));
+        $this->render('password', compact('error'));
     }
 }

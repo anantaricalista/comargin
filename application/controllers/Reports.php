@@ -60,7 +60,7 @@ class Reports extends MY_Controller
             return;
         }
         $print = $format === 'print';
-        $this->render('comargin/report', compact('rows', 'all_projects', 'filters', 'can_profit', 'print'));
+        $this->render('report', compact('rows', 'all_projects', 'filters', 'can_profit', 'print'));
     }
 
     private function csv_row($stream, $values)

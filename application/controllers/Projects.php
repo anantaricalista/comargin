@@ -122,7 +122,7 @@ class Projects extends MY_Controller
                 }
             }
         }
-        $this->render('comargin/project_form', compact('id', 'project', 'stages', 'selected', 'clients', 'employees', 'error'));
+        $this->render('project_form', compact('id', 'project', 'stages', 'selected', 'clients', 'employees', 'error'));
     }
 
     public function detail($id)
@@ -134,7 +134,7 @@ class Projects extends MY_Controller
         $pics = $this->db->select('users.name')->from('users')->join('project_pics', 'project_pics.user_id = users.id')
             ->where('project_pics.project_id', $id)->order_by('users.name')->get()->result_array();
         $can_profit = $this->can_profit();
-        $this->render('comargin/project_detail', compact('project', 'stages', 'expenses', 'categories', 'pics', 'can_profit'));
+        $this->render('project_detail', compact('project', 'stages', 'expenses', 'categories', 'pics', 'can_profit'));
     }
 
     private function upload()

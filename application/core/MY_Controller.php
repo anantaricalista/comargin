@@ -29,9 +29,9 @@ class MY_Controller extends CI_Controller
     protected function render($view, $data = array())
     {
         $data['current_user'] = $this->user;
-        $this->load->view('comargin/header', $data);
+        $this->load->view('header', $data);
         $this->load->view($view, $data);
-        $this->load->view('comargin/footer');
+        $this->load->view('footer');
     }
 
     protected function project($id)

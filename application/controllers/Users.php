@@ -12,7 +12,7 @@ class Users extends MY_Controller
     public function index()
     {
         $employees = $this->db->where('role', 'pegawai')->order_by('name')->get('users')->result_array();
-        $this->render('comargin/users', compact('employees'));
+        $this->render('users', compact('employees'));
     }
 
     public function create()
@@ -35,6 +35,6 @@ class Users extends MY_Controller
                 redirect('users');
             }
         }
-        $this->render('comargin/user_form', compact('error'));
+        $this->render('user_form', compact('error'));
     }
 }
