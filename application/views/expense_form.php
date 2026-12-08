@@ -1,0 +1,30 @@
+<div class="cm-card cm-narrow-card">
+    <h1>Edit beban</h1>
+    <p>Perbarui pengeluaran untuk proyek <strong><?= html_escape($project['name']) ?></strong>. Pencatat awal tetap tercatat.</p>
+    <?php if ($error): ?><div class="alert alert-danger" role="alert"><?= html_escape($error) ?> Jika Anda memilih bukti baru, pilih kembali filenya.</div><?php endif; ?>
+    <?= form_open_multipart('projects/edit_expense/'.$project['id'].'/'.$expense['id']) ?>
+        <div class="cm-form-grid">
+            <div class="form-group"><label>Tanggal <input type="date" name="expense_date" class="form-control" value="<?= html_escape($expense['expense_date']) ?>" required></label></div>
+            <div class="form-group"><label>Kategori <select name="category_id" class="form-control" required>
+                <option value="">Pilih kategori</option>
+                <?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>" <?= (string) $expense['category_id'] === (string) $category['id'] ? 'selected' : '' ?>><?= html_escape($category['name']) ?></option><?php endforeach; ?>
+            </select></label></div>
+            <div class="form-group"><label>Keterangan <input name="description" class="form-control" maxlength="255" value="<?= html_escape($expense['description']) ?>" required></label></div>
+            <div class="form-group"><label>Nominal (Rp) <input name="amount" type="number" min="0.01" max="9999999999999.99" step="0.01" class="form-control" value="<?= html_escape($expense['amount']) ?>" required></label></div>
+        </div>
+        <div class="form-group">
+            <label for="expense-attachment">Bukti baru (JPG, PNG, PDF; maks. 2 MB)</label>
+            <input id="expense-attachment" type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf">
+            <p class="help-block"><?= $expense['media_id'] ? 'Kosongkan untuk mempertahankan bukti saat ini. File baru akan menggantikannya.' : 'Opsional: pilih file untuk menambahkan bukti.' ?></p>
+        </div>
+        <div class="cm-actions cm-form-actions">
+            <button type="submit" class="btn btn-primary">Simpan perubahan</button>
+            <a class="btn btn-default" href="<?= site_url('projects/detail/'.$project['id']) ?>#beban-proyek">Batal</a>
+        </div>
+    <?= form_close() ?>
+</div>
+<script>
+document.getElementById('expense-attachment').addEventListener('change', function () {
+    this.setCustomValidity(this.files.length && this.files[0].size > 2 * 1024 * 1024 ? 'Ukuran maksimum 2 MB.' : '');
+});
+</script>

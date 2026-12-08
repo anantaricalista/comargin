@@ -198,10 +198,7 @@ class Projects extends MY_Controller
         $description = trim((string) $this->input->post('description'));
         $amount = (string) $this->input->post('amount');
         $error = '';
-        if (!valid_date($date) || !ctype_digit($category)
-            || !$this->db->where('id', $category)->get('expense_categories')->row_array()
-            || $description === '' || mb_strlen($description) > 255 || !valid_money($amount)
-            || money_cents($amount) <= 0) {
+        if (!$this->valid_expense($date, $category, $description, $amount)) {
             $error = 'Tanggal, kategori, keterangan, atau nominal beban tidak valid.';
         } else {
             try {
@@ -229,6 +226,67 @@ class Projects extends MY_Controller
             $this->session->set_flashdata('project_detail_panel', 'expense-form');
         }
         redirect('projects/detail/'.$id);
+    }
+
+    public function edit_expense($id, $expense_id)
+    {
+        $this->require_roles(array('owner', 'admin'));
+        $project = $this->project($id);
+        if (!ctype_digit((string) $expense_id) || (int) $expense_id < 1) {
+            show_404();
+        }
+        $expense = $this->db->where('id', $expense_id)->where('project_id', $id)->get('expenses')->row_array();
+        if (!$expense) {
+            show_404();
+        }
+        $categories = $this->db->order_by('name')->get('expense_categories')->result_array();
+        $error = '';
+        if ($this->input->method() === 'post') {
+            $expense['expense_date'] = (string) $this->input->post('expense_date');
+            $expense['category_id'] = (string) $this->input->post('category_id');
+            $expense['description'] = trim((string) $this->input->post('description'));
+            $expense['amount'] = (string) $this->input->post('amount');
+            if (!$this->valid_expense($expense['expense_date'], $expense['category_id'], $expense['description'], $expense['amount'])) {
+                $error = 'Tanggal, kategori, keterangan, atau nominal beban tidak valid.';
+            } else {
+                try {
+                    if (!$this->db->trans_begin()) {
+                        throw new RuntimeException('Transaksi tidak dapat dimulai.');
+                    }
+                    $media_id = $this->media->from_upload('attachment');
+                    $data = array(
+                        'expense_date' => $expense['expense_date'],
+                        'category_id' => $expense['category_id'],
+                        'description' => $expense['description'],
+                        'amount' => $expense['amount']
+                    );
+                    if ($media_id !== NULL) {
+                        $data['media_id'] = $media_id;
+                    }
+                    if (!$this->db->where('id', $expense_id)->where('project_id', $id)->update('expenses', $data)
+                        || $this->db->trans_status() === FALSE) {
+                        throw new RuntimeException('Beban gagal diperbarui.');
+                    }
+                    if (!$this->db->trans_commit()) {
+                        throw new RuntimeException('Beban gagal diperbarui.');
+                    }
+                    $this->session->set_flashdata('success', 'Beban berhasil diperbarui.');
+                    redirect('projects/detail/'.$id.'#beban-proyek');
+                } catch (RuntimeException $e) {
+                    $this->db->trans_rollback();
+                    $error = $e->getMessage();
+                }
+            }
+        }
+        $this->render('expense_form', compact('project', 'expense', 'categories', 'error'));
+    }
+
+    private function valid_expense($date, $category, $description, $amount)
+    {
+        return valid_date($date) && ctype_digit($category)
+            && (bool) $this->db->where('id', $category)->get('expense_categories')->row_array()
+            && $description !== '' && mb_strlen($description) <= 255 && valid_money($amount)
+            && money_cents($amount) > 0;
     }
 
     public function attachment($kind, $id, $mode = 'download')
