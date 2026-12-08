@@ -74,6 +74,26 @@ class Users extends MY_Controller
         $this->render('user_form', compact('error', 'employee', 'editing'));
     }
 
+    public function password($id)
+    {
+        $employee = $this->employee($id);
+        $error = '';
+        if ($this->input->method() === 'post') {
+            $new = (string) $this->input->post('new_password');
+            if (strlen($new) < 12 || strlen($new) > 72) {
+                $error = 'Password harus 12–72 karakter.';
+            } elseif (!hash_equals($new, (string) $this->input->post('confirm_password'))) {
+                $error = 'Konfirmasi password tidak sama.';
+            } else {
+                $this->db->where('id', $employee['id'])->where('role', 'pegawai')
+                    ->update('users', array('password_hash' => password_hash($new, PASSWORD_DEFAULT)));
+                $this->session->set_flashdata('success', 'Password pegawai berhasil diubah.');
+                redirect('users');
+            }
+        }
+        $this->render('user_password', compact('error', 'employee'));
+    }
+
     public function delete($id)
     {
         if ($this->input->method() !== 'post') {

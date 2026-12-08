@@ -48,3 +48,40 @@
     </table>
     </div>
 </div>
+<?php
+$cnt = array('berjalan' => 0, 'selesai' => 0, 'dibatalkan' => 0);
+$labels = $deals = $expenses = $profits = array();
+foreach ($rows as $r) {
+    $cnt[$r['status']]++;
+    $labels[] = mb_strimwidth($r['name'], 0, 22, '…');
+    $deals[] = (float) $r['deal_amount'];
+    $expenses[] = (float) $r['total_expenses'];
+    $profits[] = (float) $r['deal_amount'] - (float) $r['total_expenses'];
+}
+$money_view = $current_user['role'] !== 'pegawai';
+?>
+<div class="row">
+    <div class="col-md-5"><div class="cm-card"><div class="cm-card-heading"><div><h2>Status proyek</h2><p>Sebaran proyek menurut status.</p></div></div><div class="cm-chart"><canvas id="chart-status"></canvas></div></div></div>
+    <?php if ($money_view): ?>
+    <div class="col-md-7"><div class="cm-card"><div class="cm-card-heading"><div><h2>Deal vs beban<?= $can_profit ? ' & laba' : '' ?></h2><p>Perbandingan nilai per proyek (Rp).</p></div></div><div class="cm-chart"><canvas id="chart-money"></canvas></div></div></div>
+    <?php endif; ?>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+<script>
+(function () {
+    new Chart(document.getElementById('chart-status'), {type: 'doughnut',
+        data: {labels: ['Berjalan', 'Selesai', 'Dibatalkan'], datasets: [{data: <?= json_encode(array_values($cnt)) ?>, backgroundColor: ['#3b82f6', '#22c55e', '#ef4444']}]},
+        options: {maintainAspectRatio: false, legend: {position: 'bottom'}}});
+<?php if ($money_view): ?>
+    var ds = [{label: 'Deal', backgroundColor: '#3b82f6', data: <?= json_encode($deals) ?>},
+              {label: 'Beban', backgroundColor: '#f59e0b', data: <?= json_encode($expenses) ?>}];
+<?php if ($can_profit): ?>
+    ds.push({label: 'Laba kotor', backgroundColor: '#22c55e', data: <?= json_encode($profits) ?>});
+<?php endif; ?>
+    new Chart(document.getElementById('chart-money'), {type: 'bar',
+        data: {labels: <?= json_encode($labels) ?>, datasets: ds},
+        options: {maintainAspectRatio: false, legend: {position: 'bottom'},
+            scales: {yAxes: [{ticks: {beginAtZero: true, callback: function (v) { return (v / 1e6) + ' jt'; }}}]}}});
+<?php endif; ?>
+})();
+</script>

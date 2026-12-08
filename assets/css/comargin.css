@@ -230,3 +230,10 @@ body {
     .cm-print-heading { display: block; margin-bottom: 20px; }
     .cm-print-heading h1 { font-size: 22px; }
 }
+
+.cm-chart { position: relative; height: 280px; }
+.cm-stat { border-left: 4px solid #3b82f6; transition: transform .15s, box-shadow .15s; }
+.cm-stat:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, .12); }
+.cm-stat.is-green { border-left-color: #22c55e; }
+.cm-stat.is-orange { border-left-color: #f59e0b; }
+.cm-stat.is-purple { border-left-color: #8b5cf6; }
