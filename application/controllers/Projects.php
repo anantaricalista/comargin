@@ -135,7 +135,8 @@ class Projects extends MY_Controller
         $pics = $this->db->select('users.name')->from('users')->join('project_pics', 'project_pics.user_id = users.id')
             ->where('project_pics.project_id', $id)->order_by('users.name')->get()->result_array();
         $can_profit = $this->can_profit();
-        $this->render('project_detail', compact('project', 'stages', 'expenses', 'categories', 'pics', 'can_profit'));
+        $open_panel = $this->session->flashdata('project_detail_panel');
+        $this->render('project_detail', compact('project', 'stages', 'expenses', 'categories', 'pics', 'can_profit', 'open_panel'));
     }
 
     public function stage($id, $stage_id)
@@ -182,6 +183,7 @@ class Projects extends MY_Controller
             }
         }
         $this->session->set_flashdata($error ? 'error' : 'success', $error ?: 'Tahapan diperbarui.');
+        $this->session->set_flashdata('project_detail_panel', 'stage-'.(int) $stage_id);
         redirect('projects/detail/'.$id);
     }
 
@@ -223,6 +225,9 @@ class Projects extends MY_Controller
             }
         }
         $this->session->set_flashdata($error ? 'error' : 'success', $error ?: 'Beban berhasil dicatat.');
+        if ($error) {
+            $this->session->set_flashdata('project_detail_panel', 'expense-form');
+        }
         redirect('projects/detail/'.$id);
     }
 

@@ -1,8 +1,15 @@
 <?php
 $deal = money_cents($project['deal_amount']);
 $cost = money_cents($project['total_expenses']);
+$stage_counts = array('belum_mulai' => 0, 'sedang_berjalan' => 0, 'selesai' => 0);
+$stage_labels = array('belum_mulai' => 'Belum mulai', 'sedang_berjalan' => 'Sedang berjalan', 'selesai' => 'Selesai');
+foreach ($stages as $stage) {
+    if (isset($stage_counts[$stage['status']])) {
+        $stage_counts[$stage['status']]++;
+    }
+}
 ?>
-<div class="cm-card">
+<div class="cm-card" id="ringkasan-proyek">
     <div class="cm-card-heading">
         <div><h1><?= html_escape($project['name']) ?></h1><p><?= html_escape($project['client_name']) ?> &middot; <?= html_escape($project['start_date']) ?> sampai <?= html_escape($project['target_date']) ?></p></div>
         <span class="cm-status <?= $project['status'] === 'berjalan' ? 'is-running' : ($project['status'] === 'selesai' ? 'is-done' : 'is-cancelled') ?>"><?= html_escape(ucfirst($project['status'])) ?></span>
@@ -23,25 +30,49 @@ $cost = money_cents($project['total_expenses']);
         <a class="btn btn-default" href="<?= site_url('dashboard') ?>">Kembali</a>
     <?php endif; ?>
 </div>
-<div class="cm-card">
-    <div class="cm-card-heading"><div><h2>Tahapan proyek</h2><p>Perbarui status, catatan, dan bukti progres setiap tahapan.</p></div></div>
-    <?php foreach ($stages as $stage): ?>
-        <div class="panel panel-default"><div class="panel-body">
-            <h3><?= html_escape($stage['name']) ?> <small><?= html_escape($stage['weight']) ?>%</small></h3>
-            <?php if ($stage['media_id']): ?><p><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>">Unduh bukti progres</a></p><?php endif; ?>
+<nav class="cm-detail-nav" aria-label="Bagian detail proyek">
+    <a href="#ringkasan-proyek">Ringkasan</a>
+    <a href="#tahapan-proyek">Tahapan <span><?= count($stages) ?></span></a>
+    <a href="#beban-proyek">Beban <span><?= count($expenses) ?></span></a>
+</nav>
+<div class="cm-card" id="tahapan-proyek">
+    <div class="cm-card-heading"><div><h2>Tahapan proyek</h2><p>Pilih tahapan untuk melihat dan memperbarui progresnya.</p></div></div>
+    <div class="cm-stage-overview" aria-label="Ringkasan status tahapan">
+        <span><strong><?= $stage_counts['belum_mulai'] ?></strong> Belum mulai</span>
+        <span><strong><?= $stage_counts['sedang_berjalan'] ?></strong> Sedang berjalan</span>
+        <span><strong><?= $stage_counts['selesai'] ?></strong> Selesai</span>
+    </div>
+    <?php if (!$stages): ?><p class="cm-empty-state">Belum ada tahapan untuk proyek ini.</p><?php endif; ?>
+    <div class="cm-stage-list">
+    <?php foreach ($stages as $index => $stage): ?>
+        <details class="cm-stage" id="stage-<?= (int) $stage['id'] ?>" <?= $open_panel === 'stage-'.(int) $stage['id'] ? 'open' : '' ?>>
+            <summary class="cm-stage-toggle">
+                <span class="cm-stage-number" aria-hidden="true"><?= $index + 1 ?></span>
+                <span class="cm-stage-title">
+                    <strong><?= html_escape($stage['name']) ?></strong>
+                    <span>Bobot <?= html_escape($stage['weight']) ?>%<?php if ($stage['actual_date']): ?> &middot; Selesai <?= html_escape($stage['actual_date']) ?><?php endif; ?></span>
+                </span>
+                <span class="cm-status <?= $stage['status'] === 'selesai' ? 'is-done' : ($stage['status'] === 'sedang_berjalan' ? 'is-running' : '') ?>"><?= html_escape(isset($stage_labels[$stage['status']]) ? $stage_labels[$stage['status']] : $stage['status']) ?></span>
+                <span class="cm-stage-chevron glyphicon glyphicon-chevron-down" aria-hidden="true"></span>
+            </summary>
+            <div class="cm-stage-content">
+            <p>Perbarui status, catatan, atau bukti untuk tahapan ini.</p>
+            <?php if ($stage['media_id']): ?><p><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>"><span class="glyphicon glyphicon-paperclip" aria-hidden="true"></span> Unduh bukti progres saat ini</a></p><?php endif; ?>
             <?= form_open_multipart('projects/stage/'.$project['id'].'/'.$stage['id'], array('class' => 'stage-form')) ?>
                 <div class="cm-form-grid">
                 <div class="form-group"><label>Status <select name="status" class="form-control">
-                    <?php foreach (array('belum_mulai', 'sedang_berjalan', 'selesai') as $status): ?><option value="<?= $status ?>" <?= $stage['status'] === $status ? 'selected' : '' ?>><?= html_escape(str_replace('_', ' ', $status)) ?></option><?php endforeach; ?>
+                    <?php foreach ($stage_labels as $status => $label): ?><option value="<?= $status ?>" <?= $stage['status'] === $status ? 'selected' : '' ?>><?= html_escape($label) ?></option><?php endforeach; ?>
                 </select></label></div>
-                <div class="form-group"><label>Tanggal selesai aktual <input type="date" name="actual_date" class="form-control" value="<?= html_escape($stage['actual_date'] ?: '') ?>"></label></div>
+                <div class="form-group"><label>Tanggal selesai aktual <input type="date" name="actual_date" class="form-control" value="<?= html_escape($stage['actual_date'] ?: '') ?>"></label><span class="help-block">Diisi saat status selesai.</span></div>
                 <div class="form-group"><label>Catatan <textarea name="notes" class="form-control" maxlength="5000"><?= html_escape($stage['notes'] ?: '') ?></textarea></label></div>
-                <div class="form-group"><label>Bukti progres (JPG, PNG, PDF; maks. 2 MB) <input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf"></label></div>
+                <div class="form-group"><label>Bukti progres (JPG, PNG, PDF; maks. 2 MB) <input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf"></label><span class="help-block">Opsional. File baru menggantikan bukti saat ini.</span></div>
                 </div>
-                <button class="btn btn-primary">Perbarui tahapan</button>
+                <button class="btn btn-primary" type="submit">Simpan perubahan</button>
             <?= form_close() ?>
-        </div></div>
+            </div>
+        </details>
     <?php endforeach; ?>
+    </div>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -63,8 +94,11 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
-<div class="cm-card">
-    <div class="cm-card-heading"><div><h2>Catat beban</h2><p>Tambahkan pengeluaran beserta bukti transaksi.</p></div></div>
+<div class="cm-card" id="beban-proyek">
+    <div class="cm-card-heading"><div><h2>Beban proyek</h2><p>Catat dan tinjau pengeluaran beserta bukti transaksi.</p></div></div>
+    <details class="cm-expense-entry" <?= $open_panel === 'expense-form' ? 'open' : '' ?>>
+    <summary class="cm-expense-toggle"><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Catat beban baru</summary>
+    <div class="cm-expense-content">
     <?= form_open_multipart('projects/expense/'.$project['id']) ?>
         <div class="cm-form-grid">
         <div class="form-group"><label>Tanggal <input type="date" name="expense_date" class="form-control" value="<?= date('Y-m-d') ?>" required></label></div>
@@ -75,9 +109,9 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
         <button class="btn btn-primary">Simpan beban</button>
     <?= form_close() ?>
-</div>
-<div class="cm-card">
-    <div class="cm-card-heading"><div><h2>Rincian beban</h2><p>Riwayat pengeluaran proyek.</p></div></div>
+    </div>
+    </details>
+    <div class="cm-section-heading"><h2>Riwayat beban</h2><p><?= count($expenses) ?> transaksi tercatat.</p></div>
     <div class="table-responsive">
     <table class="table table-striped datatable"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Dicatat oleh</th><th>Bukti</th></tr></thead><tbody>
         <?php foreach ($expenses as $expense): ?><tr>
