@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Pdf
 {
-    public function render($html)
+    public function render($sections)
     {
         $tcpdf = APPPATH.'third_party/tcpdf/tcpdf.php';
         if (!is_file($tcpdf)) {
@@ -22,8 +22,10 @@ class Pdf
         $pdf->SetMargins(12, 12, 12);
         $pdf->SetAutoPageBreak(TRUE, 18);
         $pdf->SetFont('dejavusans', '', 8);
-        $pdf->AddPage();
-        $pdf->writeHTML($html, TRUE, FALSE, TRUE, FALSE, '');
+        foreach ($sections as $html) {
+            $pdf->AddPage();
+            $pdf->writeHTML($html, TRUE, FALSE, TRUE, FALSE, '');
+        }
         return $pdf->Output('laporan-comargin.pdf', 'S');
     }
 }

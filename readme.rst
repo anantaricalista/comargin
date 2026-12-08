@@ -37,8 +37,10 @@ Owner dapat melihat laba; akses laba untuk admin dapat diaktifkan melalui
 ``application/config/comargin.php``. Progres adalah jumlah bobot tahapan
 berstatus selesai; bobot proyek harus tepat 100%. Margin tidak tersedia jika
 nominal deal nol. Filter periode dashboard dan laporan menggunakan tanggal
-mulai proyek. Laporan dapat diekspor sebagai PDF menggunakan TCPDF atau
-dicetak melalui browser.
+mulai proyek. Laporan PDF menggunakan TCPDF, dengan rekap keseluruhan pada
+halaman pertama dan setiap proyek dimulai pada halaman baru. Rekap mencakup
+proyek yang dibatalkan; margin gabungan adalah total laba dibagi total deal.
+Laporan juga dapat dicetak melalui browser.
 Data pegawai dikelola oleh owner dan admin. Pegawai yang masih menjadi PIC
 atau memiliki riwayat beban tidak dapat dihapus agar data proyek tetap utuh.
 Setiap penyimpanan edit beban mencatat akun dan waktu perubahan terakhir (UTC),

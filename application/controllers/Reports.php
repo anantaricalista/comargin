@@ -63,8 +63,11 @@ class Reports extends MY_Controller
         }
         if ($format === 'pdf') {
             $this->load->library('pdf');
-            $html = $this->load->view('report_pdf', compact('rows', 'filters', 'can_profit'), TRUE);
-            $content = $this->pdf->render($html);
+            $sections = array($this->load->view('report_pdf_summary', compact('rows', 'filters', 'can_profit'), TRUE));
+            foreach ($rows as $index => $row) {
+                $sections[] = $this->load->view('report_pdf', compact('row', 'index', 'can_profit'), TRUE);
+            }
+            $content = $this->pdf->render($sections);
             $this->output->parse_exec_vars = FALSE;
             $this->output->set_content_type('application/pdf')
                 ->set_header('Content-Disposition: attachment; filename="laporan-comargin.pdf"')
