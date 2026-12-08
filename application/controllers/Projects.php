@@ -231,9 +231,10 @@ class Projects extends MY_Controller
         redirect('projects/detail/'.$id);
     }
 
-    public function attachment($kind, $id)
+    public function attachment($kind, $id, $mode = 'download')
     {
-        if (!in_array($kind, array('milestone', 'expense'), TRUE) || !ctype_digit((string) $id)) {
+        if (!in_array($kind, array('milestone', 'expense'), TRUE) || !ctype_digit((string) $id)
+            || !in_array($mode, array('download', 'preview'), TRUE) || ($mode === 'preview' && $kind !== 'expense')) {
             show_404();
         }
         $table = $kind === 'milestone' ? 'milestones' : 'expenses';
@@ -247,10 +248,20 @@ class Projects extends MY_Controller
             log_message('error', 'Media tidak ditemukan atau nama tidak valid: '.$row['media_id']);
             show_404();
         }
+        $type = 'application/octet-stream';
+        if ($mode === 'preview') {
+            $types = array('jpg' => 'image/jpeg', 'png' => 'image/png', 'pdf' => 'application/pdf');
+            $extension = pathinfo($media['filename'], PATHINFO_EXTENSION);
+            if (!isset($types[$extension]) || $media['mime_type'] !== $types[$extension]) {
+                log_message('error', 'Jenis media tidak valid untuk pratinjau: '.$row['media_id']);
+                show_404();
+            }
+            $type = $types[$extension];
+        }
         $this->output->parse_exec_vars = FALSE;
         $this->output->set_header('X-Content-Type-Options: nosniff')
             ->set_header('Cache-Control: private, no-store')
-            ->set_header('Content-Disposition: attachment; filename="'.$media['filename'].'"')
-            ->set_content_type('application/octet-stream')->set_output($media['content']);
+            ->set_header('Content-Disposition: '.($mode === 'preview' ? 'inline' : 'attachment').'; filename="'.$media['filename'].'"')
+            ->set_content_type($type)->set_output($media['content']);
     }
 }

@@ -116,8 +116,91 @@ document.addEventListener('DOMContentLoaded', function () {
     <table class="table table-striped datatable"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Dicatat oleh</th><th>Bukti</th></tr></thead><tbody>
         <?php foreach ($expenses as $expense): ?><tr>
             <td><?= html_escape($expense['expense_date']) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?= html_escape($expense['author_name']) ?></td>
-            <td><?php if ($expense['media_id']): ?><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">Unduh</a><?php endif; ?></td>
+            <td><?php if ($expense['media_id']): ?><button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#expense-preview-modal" data-preview-url="<?= site_url('projects/attachment/expense/'.$expense['id'].'/preview') ?>" data-download-url="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>" data-description="<?= html_escape($expense['description']) ?>"><span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span> Lihat bukti</button><?php else: ?>–<?php endif; ?></td>
         </tr><?php endforeach; ?>
     </tbody></table>
     </div>
+    <div class="modal fade" id="expense-preview-modal" tabindex="-1" role="dialog" aria-labelledby="expense-preview-title">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+                    <h2 class="modal-title" id="expense-preview-title">Bukti beban</h2>
+                    <p class="cm-preview-description"></p>
+                </div>
+                <div class="modal-body">
+                    <p class="cm-preview-message" role="status">Memuat pratinjau...</p>
+                    <img class="cm-preview-image" alt="Bukti beban" hidden>
+                    <iframe class="cm-preview-pdf" title="Pratinjau bukti beban PDF" sandbox="allow-scripts allow-same-origin allow-downloads" hidden></iframe>
+                    <p class="cm-preview-pdf-help" hidden>Jika PDF tidak tampil di perangkat ini, gunakan tombol unduh.</p>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-primary cm-preview-download" href="#">Unduh bukti</a>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var modal = $('#expense-preview-modal');
+        var request, objectUrl;
+        var image = modal.find('.cm-preview-image')[0];
+        var pdf = modal.find('.cm-preview-pdf')[0];
+        var message = modal.find('.cm-preview-message')[0];
+        var pdfHelp = modal.find('.cm-preview-pdf-help')[0];
+        image.addEventListener('error', function () {
+            image.hidden = true;
+            message.textContent = 'Gambar tidak dapat ditampilkan. Coba unduh bukti.';
+            message.hidden = false;
+        });
+        function clearPreview() {
+            if (request) request.abort();
+            request = null;
+            image.hidden = true;
+            image.removeAttribute('src');
+            pdf.hidden = true;
+            pdf.removeAttribute('src');
+            pdfHelp.hidden = true;
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            objectUrl = null;
+        }
+        modal.on('show.bs.modal', function (event) {
+            var link = event.relatedTarget;
+            clearPreview();
+            modal.find('.cm-preview-description').text(link.getAttribute('data-description'));
+            modal.find('.cm-preview-download').attr('href', link.getAttribute('data-download-url'));
+            message.textContent = 'Memuat pratinjau...';
+            message.hidden = false;
+            request = new AbortController();
+            var currentRequest = request;
+            fetch(link.getAttribute('data-preview-url'), { credentials: 'same-origin', signal: currentRequest.signal })
+                .then(function (response) {
+                    var type = (response.headers.get('content-type') || '').split(';')[0].trim();
+                    if (!response.ok || ['image/jpeg', 'image/png', 'application/pdf'].indexOf(type) === -1) {
+                        throw new Error('Pratinjau tidak tersedia.');
+                    }
+                    return response.blob().then(function (blob) { return { blob: blob, type: type }; });
+                })
+                .then(function (result) {
+                    if (request !== currentRequest) return;
+                    objectUrl = URL.createObjectURL(result.blob);
+                    message.hidden = true;
+                    if (result.type === 'application/pdf') {
+                        pdf.src = objectUrl;
+                        pdf.hidden = false;
+                        pdfHelp.hidden = false;
+                    } else {
+                        image.src = objectUrl;
+                        image.hidden = false;
+                    }
+                })
+                .catch(function (error) {
+                    if (error.name === 'AbortError' || request !== currentRequest) return;
+                    message.textContent = 'Pratinjau gagal dimuat. Coba unduh bukti atau ulangi kembali.';
+                });
+        });
+        modal.on('hidden.bs.modal', clearPreview);
+    });
+    </script>
 </div>
