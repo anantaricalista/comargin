@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var link = event.relatedTarget;
         attachmentModal.find('#report-attachment-title').text(link.getAttribute('data-title'));
         attachmentModal.find('.cm-preview-description').text(link.getAttribute('data-description'));
-        attachmentModal.find('.cm-preview-download').attr('href', link.getAttribute('href'));
+        attachmentModal.find('.cm-preview-download').attr('href', link.getAttribute('data-download-url'));
         attachmentPreview.load(link.getAttribute('data-preview-url'));
     });
     attachmentModal.on('hidden.bs.modal', attachmentPreview.clear);
@@ -128,12 +128,48 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="cm-report-section-heading"><h3>Tahapan proyek <span><?= count($row['stages']) ?></span></h3></div>
             <?php if (!$row['stages']): ?><p class="cm-report-empty">Belum ada tahapan untuk proyek ini.</p><?php else: ?>
             <div class="table-responsive cm-report-table"><table class="table table-striped"><thead><tr><th>Tahapan</th><th>Bobot</th><th>Status</th><th>Aktual</th><th>Catatan</th><th>Bukti</th></tr></thead><tbody>
-            <?php foreach ($row['stages'] as $stage): ?><tr><td><?= html_escape($stage['name']) ?></td><td><?= html_escape($stage['weight']) ?>%</td><td><?= html_escape(ucfirst(str_replace('_', ' ', $stage['status']))) ?></td><td><?= html_escape(tanggal_indonesia($stage['actual_date'])) ?></td><td><?= nl2br(html_escape($stage['notes'] ?: '-')) ?></td><td><?php if ($stage['media_id']): ?><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>"<?php if (!$print): ?> class="btn btn-default btn-sm" data-toggle="modal" data-target="#report-attachment-modal" data-preview-url="<?= site_url('projects/attachment/milestone/'.$stage['id'].'/preview') ?>" data-title="Bukti progres" data-description="<?= html_escape($stage['name']) ?>" aria-label="Lihat bukti progres: <?= html_escape($stage['name']) ?>"<?php endif; ?>><?= $print ? 'Unduh' : 'Lihat' ?></a><?php else: ?>-<?php endif; ?></td></tr><?php endforeach; ?>
+            <?php foreach ($row['stages'] as $stage): ?>
+                <tr>
+                    <td><?= html_escape($stage['name']) ?></td><td><?= html_escape($stage['weight']) ?>%</td>
+                    <td><?= html_escape(ucfirst(str_replace('_', ' ', $stage['status']))) ?></td>
+                    <td><?= html_escape(tanggal_indonesia($stage['actual_date'])) ?></td><td><?= nl2br(html_escape($stage['notes'] ?: '-')) ?></td>
+                    <td>
+                        <?php if (!$stage['media_id']): ?>-
+                        <?php elseif ($print): ?><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>">Unduh</a>
+                        <?php else: ?>
+                            <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#report-attachment-modal"
+                                data-preview-url="<?= site_url('projects/attachment/milestone/'.$stage['id'].'/preview') ?>"
+                                data-download-url="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>"
+                                data-title="Bukti progres" data-description="<?= html_escape($stage['name']) ?>" aria-label="Lihat bukti progres: <?= html_escape($stage['name']) ?>">Lihat</button>
+                            <noscript><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>">Unduh</a></noscript>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
             </tbody></table></div><?php endif; ?>
             <div class="cm-report-section-heading"><h3>Beban proyek <span><?= count($row['expenses']) ?></span></h3></div>
             <?php if (!$row['expenses']): ?><p class="cm-report-empty">Belum ada beban untuk proyek ini.</p><?php else: ?>
             <div class="table-responsive cm-report-table"><table class="table table-striped"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Pencatat / pengubah</th><th>Bukti</th></tr></thead><tbody>
-            <?php foreach ($row['expenses'] as $expense): ?><tr><td><?= html_escape(tanggal_indonesia($expense['expense_date'])) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?= html_escape($expense['author_name']) ?> (@<?= html_escape($expense['author_username']) ?>)<?php if ($expense['updated_by']): ?><br><small>Diubah oleh <?= html_escape($expense['editor_name']) ?> (@<?= html_escape($expense['editor_username']) ?>)<br><time class="cm-local-time" datetime="<?= html_escape(str_replace(' ', 'T', $expense['updated_at']).'Z') ?>"><?= html_escape(tanggal_indonesia(substr($expense['updated_at'], 0, 10)).' '.substr($expense['updated_at'], 11)) ?> UTC</time></small><?php endif; ?></td><td><?php if ($expense['media_id']): ?><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>"<?php if (!$print): ?> class="btn btn-default btn-sm" data-toggle="modal" data-target="#report-attachment-modal" data-preview-url="<?= site_url('projects/attachment/expense/'.$expense['id'].'/preview') ?>" data-title="Bukti beban" data-description="<?= html_escape($expense['description']) ?>" aria-label="Lihat bukti beban: <?= html_escape($expense['description']) ?>"<?php endif; ?>><?= $print ? 'Unduh' : 'Lihat' ?></a><?php else: ?>-<?php endif; ?></td></tr><?php endforeach; ?>
+            <?php foreach ($row['expenses'] as $expense): ?>
+                <tr>
+                    <td><?= html_escape(tanggal_indonesia($expense['expense_date'])) ?></td><td><?= html_escape($expense['category_name']) ?></td>
+                    <td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td>
+                    <td><?= html_escape($expense['author_name']) ?> (@<?= html_escape($expense['author_username']) ?>)
+                        <?php if ($expense['updated_by']): ?><br><small>Diubah oleh <?= html_escape($expense['editor_name']) ?> (@<?= html_escape($expense['editor_username']) ?>)<br><time class="cm-local-time" datetime="<?= html_escape(str_replace(' ', 'T', $expense['updated_at']).'Z') ?>"><?= html_escape(tanggal_indonesia(substr($expense['updated_at'], 0, 10)).' '.substr($expense['updated_at'], 11)) ?> UTC</time></small><?php endif; ?>
+                    </td>
+                    <td>
+                        <?php if (!$expense['media_id']): ?>-
+                        <?php elseif ($print): ?><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">Unduh</a>
+                        <?php else: ?>
+                            <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#report-attachment-modal"
+                                data-preview-url="<?= site_url('projects/attachment/expense/'.$expense['id'].'/preview') ?>"
+                                data-download-url="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>"
+                                data-title="Bukti beban" data-description="<?= html_escape($expense['description']) ?>" aria-label="Lihat bukti beban: <?= html_escape($expense['description']) ?>">Lihat</button>
+                            <noscript><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">Unduh</a></noscript>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
             </tbody></table></div><?php endif; ?>
             <div class="cm-report-project-action no-print"><a href="<?= site_url('projects/detail/'.$row['id']) ?>">Buka detail proyek <span aria-hidden="true">&rarr;</span></a></div>
         </div>
