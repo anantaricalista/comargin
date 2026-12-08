@@ -99,6 +99,26 @@ class Reports extends MY_Controller
             $sections = array($this->load->view('report_pdf_summary', compact('rows', 'filters', 'can_profit'), TRUE));
             foreach ($rows as $index => $row) {
                 $sections[] = $this->load->view('report_pdf', compact('row', 'index', 'can_profit', 'timezone'), TRUE);
+                foreach (array('stages' => 'Bukti progres', 'expenses' => 'Bukti beban') as $key => $title) {
+                    $attachments = array();
+                    foreach ($row[$key] as $item) {
+                        if (!empty($item['image_data_uri'])) {
+                            $attachments[] = array(
+                                'name' => $key === 'stages' ? $item['name'] : $item['description'],
+                                'date' => $key === 'stages' ? $item['actual_date'] : $item['expense_date'],
+                                'image' => $item['image_data_uri'],
+                                'url' => site_url('projects/attachment/'.($key === 'stages' ? 'milestone' : 'expense').'/'.$item['id'])
+                            );
+                        }
+                    }
+                    $pages = array_chunk($attachments, 4);
+                    foreach ($pages as $page => $images) {
+                        $sections[] = array(
+                            'project' => $row['name'], 'title' => $title,
+                            'page' => $page + 1, 'pages' => count($pages), 'images' => $images
+                        );
+                    }
+                }
             }
             $content = $this->pdf->render($sections);
             $this->output->parse_exec_vars = FALSE;

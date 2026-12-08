@@ -22,9 +22,33 @@ class Pdf
         $pdf->SetMargins(12, 12, 12);
         $pdf->SetAutoPageBreak(TRUE, 18);
         $pdf->SetFont('dejavusans', '', 8);
-        foreach ($sections as $html) {
+        foreach ($sections as $section) {
             $pdf->AddPage();
-            $pdf->writeHTML($html, TRUE, FALSE, TRUE, FALSE, '');
+            if (is_string($section)) {
+                $pdf->writeHTML($section, TRUE, FALSE, TRUE, FALSE, '');
+                continue;
+            }
+
+            $pdf->SetTextColor(36, 59, 90);
+            $pdf->SetFont('dejavusans', 'B', 11);
+            $heading = $section['title'].' - '.$section['project'].' ('.$section['page'].'/'.$section['pages'].')';
+            $pdf->MultiCell(273, 14, $heading, 0, 'L', FALSE, 1, 12, 12, TRUE, 0, FALSE, TRUE, 14, 'M', TRUE);
+            foreach ($section['images'] as $i => $image) {
+                $x = 12 + ($i % 2) * 139;
+                $y = 30 + intdiv($i, 2) * 79;
+                $data = substr($image['image'], strpos($image['image'], ',') + 1);
+                if ($pdf->Image('@'.base64_decode($data), $x, $y, 134, 55, '', $image['url'], '', FALSE, 300, '', FALSE, FALSE, 0, 'CM') === FALSE) {
+                    log_message('error', 'Gambar lampiran tidak dapat disertakan dalam PDF: '.$image['url']);
+                    $pdf->SetFont('dejavusans', '', 8);
+                    $pdf->SetXY($x, $y + 22);
+                    $pdf->Cell(134, 8, 'Gambar tidak dapat ditampilkan. Klik untuk mengunduh.', 0, 0, 'C', FALSE, $image['url']);
+                }
+                $pdf->SetFont('dejavusans', '', 8);
+                $caption = $image['name']."\n".tanggal_indonesia($image['date']);
+                $pdf->MultiCell(134, 18, $caption, 0, 'L', FALSE, 1, $x, $y + 57, TRUE, 0, FALSE, TRUE, 18, 'T', TRUE);
+            }
+            $pdf->SetTextColor(0, 0, 0);
+            $pdf->SetFont('dejavusans', '', 8);
         }
         return $pdf->Output('laporan-comargin.pdf', 'S');
     }
