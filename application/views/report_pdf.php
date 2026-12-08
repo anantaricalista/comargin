@@ -52,11 +52,44 @@
                 <td width="13%"><?= html_escape($expense['category_name']) ?></td><td width="26%"><?= html_escape($expense['description']) ?></td>
                 <td width="15%"><?= rupiah($expense['amount']) ?></td>
                 <td width="26%"><?= html_escape($expense['author_name']) ?> (@<?= html_escape($expense['author_username']) ?>)
-                    <?php if ($expense['updated_by']): ?><br>Diubah: <?= html_escape($expense['editor_name']) ?> (@<?= html_escape($expense['editor_username']) ?>)<br><?= html_escape(tanggal_indonesia(substr($expense['updated_at'], 0, 10)).' '.substr($expense['updated_at'], 11)) ?> UTC<?php endif; ?>
+                    <?php if ($expense['updated_by']): ?><br>Diubah: <?= html_escape($expense['editor_name']) ?> (@<?= html_escape($expense['editor_username']) ?>)<br><?= html_escape(waktu_indonesia($expense['updated_at'], $timezone)) ?><?php endif; ?>
                 </td>
                 <td width="10%"><?php if ($expense['media_id']): ?><a href="<?= html_escape(site_url('projects/attachment/expense/'.$expense['id'])) ?>">Unduh</a><?php else: ?>-<?php endif; ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
     </table>
-<p style="color:#718198;font-size:7pt;">Waktu perubahan ditampilkan dalam UTC. Tautan bukti memerlukan akses ke aplikasi.</p>
+    <?php
+    $image_attachments = array();
+    foreach ($row['stages'] as $stage) {
+        if (!empty($stage['image_data_uri'])) {
+            $image_attachments[] = array(
+                'type' => 'Tahapan',
+                'name' => $stage['name'],
+                'date' => $stage['actual_date'],
+                'image' => $stage['image_data_uri']
+            );
+        }
+    }
+    foreach ($row['expenses'] as $expense) {
+        if (!empty($expense['image_data_uri'])) {
+            $image_attachments[] = array(
+                'type' => 'Beban',
+                'name' => $expense['description'],
+                'date' => $expense['expense_date'],
+                'image' => $expense['image_data_uri']
+            );
+        }
+    }
+    ?>
+    <?php if ($image_attachments): ?>
+        <h3 style="color:#243b5a;">Lampiran foto</h3>
+        <?php foreach ($image_attachments as $attachment): ?>
+            <table cellpadding="5" border="0" bgcolor="#f4f8fa">
+                <tr><td><b><?= html_escape($attachment['type']) ?>:</b> <?= html_escape($attachment['name']) ?> &middot; <?= html_escape(tanggal_indonesia($attachment['date'])) ?></td></tr>
+                <tr><td><img src="<?= $attachment['image'] ?>" width="260"></td></tr>
+            </table>
+            <br>
+        <?php endforeach; ?>
+    <?php endif; ?>
+<p style="color:#718198;font-size:7pt;">Waktu perubahan ditampilkan dalam zona waktu <?= html_escape($timezone) ?>. Lampiran gambar JPG/PNG disertakan langsung; lampiran PDF tersedia melalui tautan yang memerlukan akses ke aplikasi.</p>

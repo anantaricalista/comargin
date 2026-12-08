@@ -26,7 +26,7 @@
                 <?php $this->load->view('expense_preview'); ?>
             </div>
             <div class="modal-footer">
-                <a class="btn btn-primary" href="<?= site_url('reports/index/pdf').'?'.html_escape($query) ?>">Unduh PDF</a>
+                <a class="btn btn-primary" href="<?= site_url('reports/index/pdf').'?'.html_escape($query) ?>" data-pdf-download>Unduh PDF</a>
                 <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
             </div>
         </div>
@@ -38,7 +38,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var modal = $('#report-preview-modal');
     var preview = createExpensePreview(modal.find('.cm-attachment-preview')[0]);
     modal.on('show.bs.modal', function (event) {
-        preview.load(event.relatedTarget.getAttribute('data-preview-url'));
+        var timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+        var previewUrl = new URL(event.relatedTarget.getAttribute('data-preview-url'), window.location.href);
+        var download = modal.find('[data-pdf-download]')[0];
+        var downloadUrl = new URL(download.href, window.location.href);
+        previewUrl.searchParams.set('timezone', timezone);
+        downloadUrl.searchParams.set('timezone', timezone);
+        download.href = downloadUrl.toString();
+        preview.load(previewUrl.toString());
     });
     modal.on('hidden.bs.modal', preview.clear);
 });

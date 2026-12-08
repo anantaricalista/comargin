@@ -54,3 +54,14 @@ function tanggal_indonesia($value)
     $months = array('Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des');
     return substr($value, 8, 2).'-'.$months[(int) substr($value, 5, 2) - 1].'-'.substr($value, 0, 4);
 }
+
+function waktu_indonesia($value, $timezone = 'UTC')
+{
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $value, new DateTimeZone('UTC'));
+    if (!$date || $date->format('Y-m-d H:i:s') !== $value) {
+        log_message('error', 'Waktu tidak valid untuk ditampilkan: '.$value);
+        return $value;
+    }
+    $date = $date->setTimezone(new DateTimeZone($timezone));
+    return tanggal_indonesia($date->format('Y-m-d')).' '.$date->format('H:i:s').' '.$date->format('T');
+}

@@ -40,6 +40,8 @@ nominal deal nol. Filter periode dashboard dan laporan menggunakan tanggal
 mulai proyek. Laporan PDF menggunakan TCPDF, dengan rekap keseluruhan pada
 halaman pertama dan setiap proyek dimulai pada halaman baru. Rekap mencakup
 proyek yang dibatalkan; margin gabungan adalah total laba dibagi total deal.
+Foto lampiran JPG/PNG tahapan dan beban disematkan dalam laporan, sedangkan dokumen PDF tetap
+ditautkan. Waktu perubahan laporan PDF menggunakan zona waktu browser pengakses.
 Laporan juga dapat dicetak melalui browser.
 Data pegawai dikelola oleh owner dan admin. Pegawai yang masih menjadi PIC
 atau memiliki riwayat beban tidak dapat dihapus agar data proyek tetap utuh.

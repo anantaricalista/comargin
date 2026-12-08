@@ -62,10 +62,43 @@ class Reports extends MY_Controller
             return;
         }
         if ($format === 'pdf') {
+            $timezone = $this->input->get('timezone');
+            if ($timezone !== NULL && !is_string($timezone)) {
+                show_error('Zona waktu tidak valid.', 400);
+            }
+            $timezone = (string) $timezone;
+            if ($timezone === '') {
+                $timezone = 'UTC';
+            }
+            if (strlen($timezone) > 64) {
+                show_error('Zona waktu tidak valid.', 400);
+            }
+            try {
+                new DateTimeZone($timezone);
+                if ($timezone !== 'UTC' && !in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), TRUE)) {
+                    show_error('Zona waktu tidak valid.', 400);
+                }
+            } catch (Exception $e) {
+                show_error('Zona waktu tidak valid.', 400);
+            }
+            $this->load->model('Media_model', 'media');
+            foreach ($rows as &$row) {
+                foreach ($row['stages'] as &$stage) {
+                    $stage['image_data_uri'] = $stage['media_id']
+                        ? $this->media->image_data_uri($stage['media_id']) : NULL;
+                }
+                unset($stage);
+                foreach ($row['expenses'] as &$expense) {
+                    $expense['image_data_uri'] = $expense['media_id']
+                        ? $this->media->image_data_uri($expense['media_id']) : NULL;
+                }
+                unset($expense);
+            }
+            unset($row);
             $this->load->library('pdf');
             $sections = array($this->load->view('report_pdf_summary', compact('rows', 'filters', 'can_profit'), TRUE));
             foreach ($rows as $index => $row) {
-                $sections[] = $this->load->view('report_pdf', compact('row', 'index', 'can_profit'), TRUE);
+                $sections[] = $this->load->view('report_pdf', compact('row', 'index', 'can_profit', 'timezone'), TRUE);
             }
             $content = $this->pdf->render($sections);
             $this->output->parse_exec_vars = FALSE;

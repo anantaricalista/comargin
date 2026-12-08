@@ -53,4 +53,24 @@ class Media_model extends CI_Model
     {
         return $this->db->where('id', $id)->get('media')->row_array();
     }
+
+    public function image_data_uri($id)
+    {
+        $media = $this->db->select('filename, mime_type, content')->where('id', $id)
+            ->where_in('mime_type', array('image/jpeg', 'image/png'))->get('media')->row_array();
+        if (!$media) {
+            return NULL;
+        }
+        $extensions = array('image/jpeg' => 'jpg', 'image/png' => 'png');
+        if (!preg_match('/^[a-f0-9]{48}\.'.preg_quote($extensions[$media['mime_type']], '/').'$/D', $media['filename'])) {
+            log_message('error', 'Nama media gambar tidak valid: '.$id);
+            return NULL;
+        }
+        $image = @getimagesizefromstring($media['content']);
+        if (!$image || $image['mime'] !== $media['mime_type']) {
+            log_message('error', 'Konten media gambar tidak valid: '.$id);
+            return NULL;
+        }
+        return 'data:'.$media['mime_type'].';base64,'.base64_encode($media['content']);
+    }
 }
