@@ -14,6 +14,7 @@ $new_project = $controller === 'projects' && $method === 'edit' && !$this->uri->
     <link rel="apple-touch-icon" href="<?= base_url('assets/img/apple-touch-icon.png') ?>">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/vendor/select2/css/select2.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/cobalance-layout.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/cobalance-buttons.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/cobalance-master.css') ?>">

@@ -5,10 +5,10 @@
     <?= form_open_multipart('projects/edit_expense/'.$project['id'].'/'.$expense['id']) ?>
         <div class="cm-form-grid">
             <div class="form-group"><label>Tanggal <input type="date" name="expense_date" class="form-control" value="<?= html_escape($expense['expense_date']) ?>" required></label></div>
-            <div class="form-group"><label>Kategori <select name="category_id" class="form-control" required>
+            <div class="form-group"><label for="expense-category">Kategori</label><select id="expense-category" name="category_id" class="form-control" required>
                 <option value="">Pilih kategori</option>
                 <?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>" <?= (string) $expense['category_id'] === (string) $category['id'] ? 'selected' : '' ?>><?= html_escape($category['name']) ?></option><?php endforeach; ?>
-            </select></label></div>
+            </select></div>
             <div class="form-group"><label>Keterangan <input name="description" class="form-control" maxlength="255" value="<?= html_escape($expense['description']) ?>" required></label></div>
             <div class="form-group"><label>Nominal (Rp) <input name="amount" type="number" min="<?= money_cents($original_amount) % 100 !== 0 ? '0.01' : '1' ?>" max="9999999999999.99" step="<?= money_cents($original_amount) % 100 !== 0 ? 'any' : '1' ?>" class="form-control" data-money-field data-money-whole="1" data-money-original="<?= html_escape($original_amount) ?>" aria-describedby="expense-format" value="<?= html_escape($expense['amount']) ?>" required></label><span id="expense-format" class="help-block">Masukkan rupiah bulat, misalnya 1.000.000.<?= money_cents($original_amount) % 100 !== 0 ? ' Nilai lama berdesimal boleh dipertahankan jika tidak diubah.' : '' ?></span></div>
         </div>

@@ -60,9 +60,9 @@ foreach ($stages as $stage) {
             <?php if ($stage['media_id']): ?><p><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>"><span class="glyphicon glyphicon-paperclip" aria-hidden="true"></span> Unduh bukti progres saat ini</a></p><?php endif; ?>
             <?= form_open_multipart('projects/stage/'.$project['id'].'/'.$stage['id'], array('class' => 'stage-form')) ?>
                 <div class="cm-form-grid">
-                <div class="form-group"><label>Status <select name="status" class="form-control">
+                <div class="form-group"><label for="stage-status-<?= (int) $stage['id'] ?>">Status</label><select id="stage-status-<?= (int) $stage['id'] ?>" name="status" class="form-control">
                     <?php foreach ($stage_labels as $status => $label): ?><option value="<?= $status ?>" <?= $stage['status'] === $status ? 'selected' : '' ?>><?= html_escape($label) ?></option><?php endforeach; ?>
-                </select></label></div>
+                </select></div>
                 <div class="form-group"><label>Tanggal selesai aktual <input type="date" name="actual_date" class="form-control" value="<?= html_escape($stage['actual_date'] ?: '') ?>"></label><span class="help-block">Diisi saat status selesai.</span></div>
                 <div class="form-group"><label>Catatan <textarea name="notes" class="form-control" maxlength="5000"><?= html_escape($stage['notes'] ?: '') ?></textarea></label></div>
                 <div class="form-group"><label>Bukti progres (JPG, PNG, PDF; maks. 2 MB) <input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf"></label><span class="help-block">Opsional. File baru menggantikan bukti saat ini.</span></div>
@@ -84,7 +84,11 @@ document.addEventListener('DOMContentLoaded', function () {
             date.disabled = !completed;
             if (!completed) date.value = '';
         }
-        status.addEventListener('change', updateDate);
+        if (window.jQuery) {
+            window.jQuery(status).on('change', updateDate);
+        } else {
+            status.addEventListener('change', updateDate);
+        }
         updateDate();
     });
     document.querySelectorAll('input[type=file]').forEach(function (input) {
@@ -107,7 +111,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <?= form_open_multipart('projects/expense/'.$project['id']) ?>
         <div class="cm-form-grid">
         <div class="form-group"><label>Tanggal <input type="date" name="expense_date" class="form-control" value="<?= date('Y-m-d') ?>" required></label></div>
-        <div class="form-group"><label>Kategori <select name="category_id" class="form-control" required><option value="">Pilih kategori</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"><?= html_escape($category['name']) ?></option><?php endforeach; ?></select></label></div>
+        <div class="form-group"><label for="expense-category">Kategori</label><select id="expense-category" name="category_id" class="form-control" required><option value="">Pilih kategori</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"><?= html_escape($category['name']) ?></option><?php endforeach; ?></select></div>
         <div class="form-group"><label>Keterangan <input name="description" class="form-control" maxlength="255" required></label></div>
         <div class="form-group"><label>Nominal (Rp) <input name="amount" type="number" min="1" max="9999999999999" step="1" class="form-control" data-money-field data-money-whole="1" aria-describedby="expense-format" required></label><span id="expense-format" class="help-block">Masukkan rupiah bulat, misalnya 1.000.000.</span></div>
         <div class="form-group"><label>Bukti (JPG, PNG; maks. 2 MB) <input type="file" name="attachment" accept=".jpg,.jpeg,.png" data-expense-image></label></div>

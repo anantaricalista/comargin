@@ -14,6 +14,8 @@ URL lokal dikonfigurasi sebagai ``http://localhost/comargin/``. Pada Apache,
 aktifkan ``mod_rewrite`` dan izinkan ``AllowOverride All`` untuk direktori
 aplikasi agar tautan tanpa ``index.php`` dapat berfungsi. Untuk server lain,
 konfigurasi rewrite ke ``index.php`` perlu disesuaikan.
+Pilihan pada formulir dan filter menggunakan Select2 yang disertakan di
+``assets/vendor/select2``; tanpa JavaScript, pilihan tetap tersedia secara biasa.
 
 Atur URL produksi di ``application/config/config.php`` dan sesuaikan
 ``RewriteBase`` di ``.htaccess`` jika lokasi aplikasi berubah, jalankan dengan

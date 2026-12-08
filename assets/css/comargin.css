@@ -60,6 +60,18 @@ body {
 .cm-card p { color: #63738a; line-height: 1.6; }
 .cm-card .form-group label { color: #42536b; font-weight: 600; }
 .cm-card .form-control { min-height: 40px; }
+.cm-card .select2-container { max-width: 100%; }
+.cm-card .select2-container--default .select2-selection--single {
+    height: 40px;
+    border: 1px solid #d6dfe8;
+    border-radius: 6px;
+}
+.cm-card .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 38px; padding-left: 12px; }
+.cm-card .select2-container--default .select2-selection--single .select2-selection__arrow { height: 38px; }
+.cm-card .select2-container--default.select2-container--focus .select2-selection--single,
+.cm-card .select2-container--default.select2-container--open .select2-selection--single { border-color: #4a93a5; box-shadow: 0 0 0 3px rgba(74,147,165,.13); }
+.cm-card .select2-container--default .select2-selection[aria-invalid="true"] { border-color: #a94442; }
+.cm-select-error { display: block; margin-top: 5px; color: #a94442; }
 .cm-card textarea.form-control { min-height: 85px; }
 .cm-card select[multiple] { min-height: 110px; }
 .cm-card .form-group > label { display: block; }
