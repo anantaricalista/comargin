@@ -34,7 +34,7 @@
         }
 
         image.addEventListener('error', function () {
-            showError('Gambar tidak dapat ditampilkan. Coba unduh bukti.');
+            showError('Gambar tidak dapat ditampilkan. Coba unduh file.');
         });
 
         function renderPage(number, currentRequest) {
@@ -59,7 +59,7 @@
                 });
             }).catch(function (error) {
                 if (request !== currentRequest || error.name === 'RenderingCancelledException') return;
-                showError('Dokumen tidak dapat ditampilkan. Coba unduh bukti.');
+                showError('Dokumen tidak dapat ditampilkan. Coba unduh file.');
             });
         }
 
@@ -108,7 +108,7 @@
                 })
                 .catch(function (error) {
                     if (error.name === 'AbortError' || request !== currentRequest) return;
-                    showError('Pratinjau gagal dimuat. Coba unduh bukti atau ulangi kembali.');
+                    showError('Pratinjau gagal dimuat. Coba unduh file atau ulangi kembali.');
                 });
         }
 

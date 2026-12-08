@@ -10,11 +10,40 @@
     <p>Rentang tanggal menyaring tanggal mulai proyek.</p>
     <?php $query = http_build_query($filters); ?>
     <div class="cm-actions">
-        <a class="btn btn-primary" href="<?= site_url('reports/index/csv').'?'.html_escape($query) ?>"><span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span> Ekspor CSV / Excel</a>
-        <a class="btn btn-primary" href="<?= site_url('reports/index/pdf').'?'.html_escape($query) ?>"><span class="glyphicon glyphicon-file" aria-hidden="true"></span> Ekspor PDF</a>
-        <a class="btn btn-default" href="<?= site_url('reports/index/print').'?'.html_escape($query) ?>"><span class="glyphicon glyphicon-print" aria-hidden="true"></span> Cetak</a>
+        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#report-preview-modal" data-preview-url="<?= site_url('reports/index/pdf').'?'.html_escape($query) ?>"><span class="glyphicon glyphicon-file" aria-hidden="true"></span> Ekspor PDF</button>
     </div>
 </div>
+<?php if (!$print): ?>
+<div class="modal fade no-print" id="report-preview-modal" tabindex="-1" role="dialog" aria-labelledby="report-preview-title">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+                <h2 class="modal-title" id="report-preview-title">Pratinjau laporan PDF</h2>
+                <p>Menampilkan laporan berdasarkan filter yang telah diterapkan.</p>
+            </div>
+            <div class="modal-body">
+                <?php $this->load->view('expense_preview'); ?>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-primary" href="<?= site_url('reports/index/pdf').'?'.html_escape($query) ?>">Unduh PDF</a>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="<?= base_url('assets/js/expense-preview.js') ?>"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modal = $('#report-preview-modal');
+    var preview = createExpensePreview(modal.find('.cm-attachment-preview')[0]);
+    modal.on('show.bs.modal', function (event) {
+        preview.load(event.relatedTarget.getAttribute('data-preview-url'));
+    });
+    modal.on('hidden.bs.modal', preview.clear);
+});
+</script>
+<?php endif; ?>
 <div class="cm-print-heading">
     <h1>Laporan proyek</h1>
     <p>Periode tanggal mulai: <?= html_escape($filters['from'] ? tanggal_indonesia($filters['from']) : 'Semua') ?> &ndash; <?= html_escape($filters['to'] ? tanggal_indonesia($filters['to']) : 'Semua') ?></p>
