@@ -132,8 +132,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div class="modal-body">
                     <p class="cm-preview-message" role="status">Memuat pratinjau...</p>
                     <img class="cm-preview-image" alt="Bukti beban" hidden>
-                    <iframe class="cm-preview-pdf" title="Pratinjau bukti beban PDF" sandbox="allow-scripts allow-same-origin allow-downloads" hidden></iframe>
-                    <p class="cm-preview-pdf-help" hidden>Jika PDF tidak tampil di perangkat ini, gunakan tombol unduh.</p>
+                    <div class="cm-preview-document" hidden>
+                        <div class="cm-preview-pages">
+                            <button type="button" class="btn btn-default btn-sm cm-preview-previous">Sebelumnya</button>
+                            <span class="cm-preview-page-number" aria-live="polite"></span>
+                            <button type="button" class="btn btn-default btn-sm cm-preview-next">Berikutnya</button>
+                        </div>
+                        <canvas class="cm-preview-canvas" role="img" aria-label="Halaman dokumen PDF"></canvas>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <a class="btn btn-primary cm-preview-download" href="#">Unduh bukti</a>
@@ -145,11 +151,14 @@ document.addEventListener('DOMContentLoaded', function () {
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         var modal = $('#expense-preview-modal');
-        var request, objectUrl;
+        var request, objectUrl, pdfDocument, renderTask, pageNumber;
         var image = modal.find('.cm-preview-image')[0];
-        var pdf = modal.find('.cm-preview-pdf')[0];
+        var documentPreview = modal.find('.cm-preview-document')[0];
+        var canvas = modal.find('.cm-preview-canvas')[0];
+        var previous = modal.find('.cm-preview-previous')[0];
+        var next = modal.find('.cm-preview-next')[0];
+        var pageLabel = modal.find('.cm-preview-page-number')[0];
         var message = modal.find('.cm-preview-message')[0];
-        var pdfHelp = modal.find('.cm-preview-pdf-help')[0];
         image.addEventListener('error', function () {
             image.hidden = true;
             message.textContent = 'Gambar tidak dapat ditampilkan. Coba unduh bukti.';
@@ -158,14 +167,46 @@ document.addEventListener('DOMContentLoaded', function () {
         function clearPreview() {
             if (request) request.abort();
             request = null;
+            if (renderTask) renderTask.cancel();
+            renderTask = null;
+            if (pdfDocument) pdfDocument.destroy();
+            pdfDocument = null;
             image.hidden = true;
             image.removeAttribute('src');
-            pdf.hidden = true;
-            pdf.removeAttribute('src');
-            pdfHelp.hidden = true;
+            documentPreview.hidden = true;
+            canvas.width = canvas.height = 0;
             if (objectUrl) URL.revokeObjectURL(objectUrl);
             objectUrl = null;
         }
+        function renderPage(number, currentRequest) {
+            previous.disabled = next.disabled = true;
+            pdfDocument.getPage(number).then(function (page) {
+                if (request !== currentRequest) return;
+                var base = page.getViewport({ scale: 1 });
+                var scale = Math.min(1.5, 1200 / base.width, 4000 / base.height);
+                var viewport = page.getViewport({ scale: scale });
+                canvas.width = Math.ceil(viewport.width);
+                canvas.height = Math.ceil(viewport.height);
+                renderTask = page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport });
+                return renderTask.promise.then(function () {
+                    if (request !== currentRequest) return;
+                    renderTask = null;
+                    pageNumber = number;
+                    pageLabel.textContent = 'Halaman ' + number + ' dari ' + pdfDocument.numPages;
+                    previous.disabled = number <= 1;
+                    next.disabled = number >= pdfDocument.numPages;
+                    message.hidden = true;
+                    documentPreview.hidden = false;
+                });
+            }).catch(function (error) {
+                if (request !== currentRequest || error.name === 'RenderingCancelledException') return;
+                documentPreview.hidden = true;
+                message.textContent = 'Dokumen tidak dapat ditampilkan. Coba unduh bukti.';
+                message.hidden = false;
+            });
+        }
+        previous.addEventListener('click', function () { if (pdfDocument && pageNumber > 1) renderPage(pageNumber - 1, request); });
+        next.addEventListener('click', function () { if (pdfDocument && pageNumber < pdfDocument.numPages) renderPage(pageNumber + 1, request); });
         modal.on('show.bs.modal', function (event) {
             var link = event.relatedTarget;
             clearPreview();
@@ -185,13 +226,23 @@ document.addEventListener('DOMContentLoaded', function () {
                 })
                 .then(function (result) {
                     if (request !== currentRequest) return;
-                    objectUrl = URL.createObjectURL(result.blob);
-                    message.hidden = true;
                     if (result.type === 'application/pdf') {
-                        pdf.src = objectUrl;
-                        pdf.hidden = false;
-                        pdfHelp.hidden = false;
+                        return Promise.all([
+                            import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs'),
+                            result.blob.arrayBuffer()
+                        ]).then(function (values) {
+                            if (request !== currentRequest) return;
+                            var pdfjs = values[0];
+                            pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+                            return pdfjs.getDocument({ data: values[1], isEvalSupported: false }).promise.then(function (document) {
+                                if (request !== currentRequest) { document.destroy(); return; }
+                                pdfDocument = document;
+                                renderPage(1, currentRequest);
+                            });
+                        });
                     } else {
+                        objectUrl = URL.createObjectURL(result.blob);
+                        message.hidden = true;
                         image.src = objectUrl;
                         image.hidden = false;
                     }

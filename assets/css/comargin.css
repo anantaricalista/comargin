@@ -209,6 +209,10 @@ body {
 .cm-preview-image[hidden], .cm-preview-pdf[hidden], .cm-preview-pdf-help[hidden], .cm-preview-message[hidden] { display: none; }
 .cm-preview-pdf { width: 100%; height: 65vh; border: 1px solid #e1e8f0; border-radius: 6px; }
 .cm-preview-pdf-help { margin: 10px 0 0; color: #718198; font-size: 13px; }
+.cm-preview-document { max-height: 65vh; overflow: auto; text-align: center; }
+.cm-preview-document[hidden] { display: none; }
+.cm-preview-pages { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; }
+.cm-preview-canvas { max-width: 100%; height: auto; border: 1px solid #e1e8f0; }
 .cm-expense-current-preview { display: block; width: 100%; height: 360px; border: 1px solid #e1e8f0; border-radius: 6px; background: #f8fafc; }
 .cm-pic-picker { max-width: 720px; }
 .cm-pic-picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: #42536b; font-size: 13px; }
