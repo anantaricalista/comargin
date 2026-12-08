@@ -5,8 +5,9 @@ Co-Margin
 Co-Margin menggunakan PHP 8.2 atau lebih baru dengan ekstensi mysqli, mbstring,
 fileinfo, curl dan session, serta MySQL/MariaDB dengan InnoDB. Edit hostname,
 username, password dan database langsung di ``application/config/database.php``.
-Jalankan ``composer install --no-dev --no-scripts`` di direktori aplikasi
-untuk memasang TCPDF yang diperlukan oleh ekspor PDF.
+TCPDF 6.7.5 disertakan di ``application/third_party/tcpdf`` untuk ekspor PDF;
+lisensi pustaka tersedia dalam direktori tersebut. Composer tidak diperlukan
+untuk ekspor PDF.
 Skema dan akun awal diimpor secara terpisah; tidak ada berkas SQL di repositori.
 Gunakan hash yang dihasilkan oleh ``password_hash`` untuk password akun awal.
 URL lokal dikonfigurasi sebagai ``http://localhost/comargin/``. Pada Apache,

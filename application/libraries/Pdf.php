@@ -5,16 +5,12 @@ class Pdf
 {
     public function render($html)
     {
-        $autoload = FCPATH.'vendor/autoload.php';
-        if (!is_file($autoload)) {
-            log_message('error', 'Dependensi TCPDF tidak ditemukan; jalankan composer install --no-dev --no-scripts.');
-            show_error('Ekspor PDF belum tersedia. Administrator perlu memasang dependensi Composer.', 503);
+        $tcpdf = APPPATH.'third_party/tcpdf/tcpdf.php';
+        if (!is_file($tcpdf)) {
+            log_message('error', 'Pustaka TCPDF tidak ditemukan: '.$tcpdf);
+            show_error('Ekspor PDF belum tersedia. Pustaka TCPDF tidak ditemukan.', 503);
         }
-        require_once $autoload;
-        if (!class_exists('TCPDF')) {
-            log_message('error', 'Kelas TCPDF tidak ditemukan dalam dependensi Composer.');
-            show_error('Ekspor PDF belum tersedia. Administrator perlu memasang TCPDF.', 503);
-        }
+        require_once $tcpdf;
 
         $pdf = new TCPDF('L', 'mm', 'A4', TRUE, 'UTF-8', FALSE);
         $pdf->SetCreator('Co-Margin');
