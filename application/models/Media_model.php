@@ -52,6 +52,13 @@ class Media_model extends CI_Model
         return $this->db->insert_id();
     }
 
+    public function delete($id)
+    {
+        if ($id) {
+            $this->db->where('id', $id)->delete('media');
+        }
+    }
+
     public function find($id)
     {
         return $this->db->where('id', $id)->get('media')->row_array();

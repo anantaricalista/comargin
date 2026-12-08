@@ -167,6 +167,7 @@ class Projects extends MY_Controller
                     throw new RuntimeException('Transaksi tidak dapat dimulai.');
                 }
                 $media_id = $this->media->from_upload('attachment');
+                $old = $this->db->select('media_id')->where('id', $stage_id)->where('project_id', $id)->get('milestones')->row_array();
                 $data = array('status' => $status, 'actual_date' => $date ?: NULL, 'notes' => $notes);
                 if ($media_id !== NULL) {
                     $data['media_id'] = $media_id;
@@ -174,6 +175,9 @@ class Projects extends MY_Controller
                 if (!$this->db->where('id', $stage_id)->where('project_id', $id)->update('milestones', $data)
                     || $this->db->trans_status() === FALSE) {
                     throw new RuntimeException('Tahapan gagal disimpan.');
+                }
+                if ($media_id !== NULL && $old) {
+                    $this->media->delete($old['media_id']);
                 }
                 if (!$this->db->trans_commit()) {
                     throw new RuntimeException('Tahapan gagal disimpan.');
@@ -256,6 +260,7 @@ class Projects extends MY_Controller
                         throw new RuntimeException('Transaksi tidak dapat dimulai.');
                     }
                     $media_id = $this->media->from_upload('attachment', TRUE);
+                    $old = $this->db->select('media_id')->where('id', $expense_id)->where('project_id', $id)->get('expenses')->row_array();
                     $data = array(
                         'expense_date' => $expense['expense_date'],
                         'category_id' => $expense['category_id'],
@@ -270,6 +275,9 @@ class Projects extends MY_Controller
                         ->where('id', $expense_id)->where('project_id', $id)->update('expenses', $data)
                         || $this->db->trans_status() === FALSE) {
                         throw new RuntimeException('Beban gagal diperbarui.');
+                    }
+                    if ($media_id !== NULL && $old) {
+                        $this->media->delete($old['media_id']);
                     }
                     if (!$this->db->trans_commit()) {
                         throw new RuntimeException('Beban gagal diperbarui.');
