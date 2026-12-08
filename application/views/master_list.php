@@ -10,7 +10,7 @@
             <?php foreach ($items as $item): ?>
                 <tr>
                     <td><?= html_escape($item['name']) ?></td>
-                    <td>
+                    <td class="cm-table-actions">
                         <a class="btn btn-default btn-sm" href="<?= site_url('master/edit/'.$type.'/'.$item['id']) ?>">Edit</a>
                         <?= form_open('master/delete/'.$type.'/'.$item['id'], array('style' => 'display:inline', 'onsubmit' => "return confirm('Hapus data ini?')")) ?>
                             <button class="btn btn-danger btn-sm" type="submit">Hapus</button>

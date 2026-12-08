@@ -5,6 +5,21 @@
 <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap.min.js"></script>
 <script src="<?= base_url('assets/js/cobalance-layout.js') ?>"></script>
-<script>$(function () { $('.datatable').DataTable(); });</script>
+<script>
+$(function () {
+    $('.datatable').DataTable({
+        language: {
+            emptyTable: 'Belum ada data.',
+            zeroRecords: 'Tidak ada data yang cocok.',
+            info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+            infoEmpty: 'Menampilkan 0 data',
+            infoFiltered: '(disaring dari _MAX_ data)',
+            lengthMenu: 'Tampilkan _MENU_ data',
+            search: 'Cari:',
+            paginate: { first: 'Pertama', last: 'Terakhir', next: 'Berikutnya', previous: 'Sebelumnya' }
+        }
+    });
+});
+</script>
 </body>
 </html>

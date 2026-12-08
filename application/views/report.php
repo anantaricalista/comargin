@@ -1,16 +1,22 @@
 <div class="cm-card no-print">
     <h1>Laporan proyek</h1>
     <p>Susun laporan proyek berdasarkan proyek atau periode tanggal mulai.</p>
-    <form method="get" class="form-inline">
-        <label>Proyek <select name="project_id" class="form-control"><option value="">Semua proyek</option><?php foreach ($all_projects as $option): ?><option value="<?= (int) $option['id'] ?>" <?= $filters['project_id'] === (string) $option['id'] ? 'selected' : '' ?>><?= html_escape($option['name']) ?></option><?php endforeach; ?></select></label>
-        <label>Mulai dari <input type="date" name="from" class="form-control" value="<?= html_escape($filters['from']) ?>"></label>
-        <label>Sampai <input type="date" name="to" class="form-control" value="<?= html_escape($filters['to']) ?>"></label>
-        <button class="btn btn-default">Filter</button>
+    <form method="get" class="cm-filter">
+        <div class="form-group"><label for="report-project">Proyek</label><select id="report-project" name="project_id" class="form-control"><option value="">Semua proyek</option><?php foreach ($all_projects as $option): ?><option value="<?= (int) $option['id'] ?>" <?= $filters['project_id'] === (string) $option['id'] ? 'selected' : '' ?>><?= html_escape($option['name']) ?></option><?php endforeach; ?></select></div>
+        <div class="form-group"><label for="report-from">Mulai dari</label><input id="report-from" type="date" name="from" class="form-control" value="<?= html_escape($filters['from']) ?>"></div>
+        <div class="form-group"><label for="report-to">Sampai</label><input id="report-to" type="date" name="to" class="form-control" value="<?= html_escape($filters['to']) ?>"></div>
+        <div class="cm-filter-actions"><button class="btn btn-primary" type="submit">Terapkan</button><a class="btn btn-default" href="<?= site_url('reports') ?>">Reset</a></div>
     </form>
     <p>Rentang tanggal menyaring tanggal mulai proyek.</p>
     <?php $query = http_build_query($filters); ?>
-    <a class="btn btn-primary" href="<?= site_url('reports/index/csv').'?'.html_escape($query) ?>">Ekspor CSV / Excel</a>
-    <a class="btn btn-default" href="<?= site_url('reports/index/print').'?'.html_escape($query) ?>">Cetak / Simpan PDF</a>
+    <div class="cm-actions">
+        <a class="btn btn-primary" href="<?= site_url('reports/index/csv').'?'.html_escape($query) ?>"><span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span> Ekspor CSV / Excel</a>
+        <a class="btn btn-default" href="<?= site_url('reports/index/print').'?'.html_escape($query) ?>"><span class="glyphicon glyphicon-print" aria-hidden="true"></span> Cetak / Simpan PDF</a>
+    </div>
+</div>
+<div class="cm-print-heading">
+    <h1>Laporan proyek</h1>
+    <p>Periode tanggal mulai: <?= html_escape($filters['from'] ?: 'Semua') ?> &ndash; <?= html_escape($filters['to'] ?: 'Semua') ?></p>
 </div>
 <?php foreach ($rows as $row): ?>
     <div class="cm-card">
@@ -21,13 +27,13 @@
             &middot; Laba <?= rupiah_cents($deal - $cost) ?> &middot; Margin <?= $deal ? number_format(($deal - $cost) / $deal * 100, 2, ',', '.').'%' : 'Tidak tersedia' ?>
         <?php endif; ?></p>
         <h3>Tahapan</h3>
-        <table class="table table-bordered"><thead><tr><th>Tahapan</th><th>Bobot</th><th>Status</th><th>Aktual</th><th>Catatan</th><th>Bukti</th></tr></thead><tbody>
+        <div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Tahapan</th><th>Bobot</th><th>Status</th><th>Aktual</th><th>Catatan</th><th>Bukti</th></tr></thead><tbody>
         <?php foreach ($row['stages'] as $stage): ?><tr><td><?= html_escape($stage['name']) ?></td><td><?= html_escape($stage['weight']) ?>%</td><td><?= html_escape($stage['status']) ?></td><td><?= html_escape($stage['actual_date'] ?: '') ?></td><td><?= html_escape($stage['notes'] ?: '') ?></td><td><?php if ($stage['attachment']): ?><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>">Unduh</a><?php endif; ?></td></tr><?php endforeach; ?>
-        </tbody></table>
+        </tbody></table></div>
         <h3>Beban</h3>
-        <table class="table table-bordered"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Bukti</th></tr></thead><tbody>
+        <div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Bukti</th></tr></thead><tbody>
         <?php foreach ($row['expenses'] as $expense): ?><tr><td><?= html_escape($expense['expense_date']) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?php if ($expense['attachment']): ?><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">Unduh</a><?php endif; ?></td></tr><?php endforeach; ?>
-        </tbody></table>
+        </tbody></table></div>
     </div>
 <?php endforeach; ?>
 <?php if (!$rows): ?><div class="cm-card">Tidak ada proyek yang cocok.</div><?php endif; ?>

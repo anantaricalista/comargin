@@ -29,9 +29,7 @@
     }
 
     var mobile = isMobile();
-    var userInteracted = false;
     button.addEventListener('click', function () {
-        userInteracted = true;
         if (isMobile()) {
             setMobileOpen(!document.body.classList.contains('cb-sidebar-open'));
         } else {
@@ -58,13 +56,4 @@
     });
     updateButton(!mobile && !document.body.classList.contains('cb-sidebar-collapsed'));
 
-    document.addEventListener('DOMContentLoaded', function () {
-        window.requestAnimationFrame(function () {
-            window.requestAnimationFrame(function () {
-                if (isMobile() || userInteracted || sidebar.contains(document.activeElement)) return;
-                document.body.classList.add('cb-sidebar-collapsed');
-                updateButton(false);
-            });
-        });
-    });
 }());

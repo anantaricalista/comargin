@@ -2,6 +2,7 @@
 $controller = $this->router->fetch_class();
 $method = $this->router->fetch_method();
 $master_type = $this->uri->segment(3);
+$new_project = $controller === 'projects' && $method === 'edit' && !$this->uri->segment(3);
 ?>
 <!doctype html>
 <html lang="id">
@@ -44,9 +45,9 @@ $master_type = $this->uri->segment(3);
     <div id="navbar-menu">
     <div class="cm-nav-heading">MENU UTAMA</div>
     <ul class="nav navbar-nav">
-        <li class="<?= $controller === 'dashboard' ? 'active' : '' ?>"><a href="<?= site_url('dashboard') ?>"><span class="glyphicon glyphicon-home cb-nav-icon" aria-hidden="true"></span>Beranda</a></li>
+        <li class="<?= $controller === 'dashboard' || ($controller === 'projects' && !$new_project) ? 'active' : '' ?>"><a href="<?= site_url('dashboard') ?>"><span class="glyphicon glyphicon-home cb-nav-icon" aria-hidden="true"></span>Beranda</a></li>
         <?php if ($current_user['role'] !== 'pegawai'): ?>
-            <li class="<?= $controller === 'projects' && $method === 'edit' ? 'active' : '' ?>"><a href="<?= site_url('projects/edit') ?>"><span class="glyphicon glyphicon-plus-sign cb-nav-icon" aria-hidden="true"></span>Proyek baru</a></li>
+            <li class="<?= $new_project ? 'active' : '' ?>"><a href="<?= site_url('projects/edit') ?>"><span class="glyphicon glyphicon-plus-sign cb-nav-icon" aria-hidden="true"></span>Proyek baru</a></li>
             <li class="<?= $controller === 'reports' ? 'active' : '' ?>"><a href="<?= site_url('reports') ?>"><span class="glyphicon glyphicon-file cb-nav-icon" aria-hidden="true"></span>Laporan</a></li>
         <?php endif; ?>
     </ul>
