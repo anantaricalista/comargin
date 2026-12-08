@@ -18,9 +18,26 @@
         <div class="form-group"><label for="deal">Nominal deal (Rp)</label><input id="deal" name="deal_amount" type="number" min="0" max="9999999999999.99" step="0.01" class="form-control" required value="<?= html_escape($project['deal_amount']) ?>"></div>
         </div>
         <div class="cm-section-heading"><h2>Penanggung jawab</h2><p>Pilih satu atau lebih pegawai sebagai PIC proyek.</p></div>
-        <div class="form-group"><label for="pics">Penanggung jawab (pilih satu atau lebih)</label><select id="pics" name="pics[]" class="form-control" multiple required>
-            <?php foreach ($employees as $employee): ?><option value="<?= (int) $employee['id'] ?>" <?= in_array((string) $employee['id'], array_map('strval', is_array($selected) ? $selected : array()), TRUE) ? 'selected' : '' ?>><?= html_escape($employee['name']) ?></option><?php endforeach; ?>
-        </select></div>
+        <?php $selected_pic_ids = array_map('strval', is_array($selected) ? $selected : array()); ?>
+        <div class="cm-pic-picker">
+            <div class="cm-pic-picker-heading">
+                <label for="pic-search">Cari pegawai</label>
+                <span><strong id="pic-count"><?= count($selected_pic_ids) ?></strong> dipilih</span>
+            </div>
+            <input id="pic-search" type="search" class="form-control" placeholder="Ketik nama pegawai..." autocomplete="off">
+            <div class="cm-pic-list" role="group" aria-label="Pilih satu atau lebih pegawai sebagai penanggung jawab">
+                <?php foreach ($employees as $employee): ?>
+                    <label class="cm-pic-option" data-search="<?= html_escape(mb_strtolower($employee['name'])) ?>">
+                        <input type="checkbox" name="pics[]" value="<?= (int) $employee['id'] ?>" <?= in_array((string) $employee['id'], $selected_pic_ids, TRUE) ? 'checked' : '' ?>>
+                        <span class="cm-pic-check" aria-hidden="true"></span>
+                        <span><?= html_escape($employee['name']) ?></span>
+                    </label>
+                <?php endforeach; ?>
+                <?php if (!$employees): ?><p class="cm-pic-empty">Belum ada pegawai. Tambahkan pegawai terlebih dahulu di menu Pegawai.</p><?php endif; ?>
+                <p class="cm-pic-no-results" hidden>Tidak ada pegawai yang cocok dengan pencarian.</p>
+            </div>
+            <p class="help-block">Klik nama untuk memilih beberapa PIC. Minimal satu pegawai harus dipilih.</p>
+        </div>
         <div class="cm-section-heading"><h2>Tahapan proyek</h2><p>Bobot harus berjumlah 100%. Tahapan tersimpan tidak dapat dihapus agar riwayat tetap terjaga.</p></div>
         <div id="stages">
             <?php if (!$stages) $stages = array(array('id' => '', 'name' => '', 'weight' => '')); ?>
@@ -63,7 +80,37 @@ document.addEventListener('DOMContentLoaded', function () {
     stages.addEventListener('input', total);
     document.getElementById('project-form').addEventListener('submit', function (event) {
         if (total() !== 10000) { event.preventDefault(); alert('Total bobot harus 100%.'); }
+        if (picBoxes.length && !picBoxes.some(function (box) { return box.checked; })) {
+            event.preventDefault();
+            picSearch.value = '';
+            updatePics();
+            picBoxes[0].setCustomValidity('Pilih setidaknya satu pegawai sebagai PIC.');
+            picBoxes[0].reportValidity();
+        }
     });
+    var picList = document.querySelector('.cm-pic-list');
+    var picSearch = document.getElementById('pic-search');
+    if (picList && picSearch) {
+        var picBoxes = Array.prototype.slice.call(picList.querySelectorAll('input[name="pics[]"]'));
+        var picCount = document.getElementById('pic-count');
+        var noResults = picList.querySelector('.cm-pic-no-results');
+        function updatePics() {
+            var selectedCount = picBoxes.filter(function (box) { return box.checked; }).length;
+            picCount.textContent = selectedCount;
+            if (picBoxes.length) picBoxes[0].setCustomValidity('');
+            var visibleCount = 0;
+            var query = picSearch.value.trim().toLocaleLowerCase();
+            picList.querySelectorAll('.cm-pic-option').forEach(function (option) {
+                var visible = option.getAttribute('data-search').indexOf(query) !== -1;
+                option.hidden = !visible;
+                if (visible) visibleCount++;
+            });
+            noResults.hidden = !query || visibleCount > 0;
+        }
+        picBoxes.forEach(function (box) { box.addEventListener('change', updatePics); });
+        picSearch.addEventListener('input', updatePics);
+        updatePics();
+    }
     var start = document.getElementById('start'), target = document.getElementById('target');
     function checkDates() {
         target.setCustomValidity(start.value && target.value && target.value < start.value ? 'Target tidak boleh sebelum tanggal mulai.' : '');

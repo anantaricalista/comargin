@@ -204,6 +204,22 @@ body {
 .cm-expense-toggle .glyphicon { margin-right: 6px; font-size: 12px; }
 .cm-expense-entry[open] .cm-expense-toggle .glyphicon:before { content: "\2212"; }
 .cm-expense-content { padding: 18px; border-top: 1px solid #dfe8ef; }
+.cm-pic-picker { max-width: 720px; }
+.cm-pic-picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: #42536b; font-size: 13px; }
+.cm-pic-picker-heading label { margin: 0; font-weight: 600; }
+.cm-pic-picker-heading > span { color: #718198; font-size: 12px; }
+.cm-pic-picker-heading strong { color: #28666c; }
+.cm-pic-picker > .form-control { margin-bottom: 9px; }
+.cm-pic-list { max-height: 270px; overflow-y: auto; padding: 5px; border: 1px solid #dce5ed; border-radius: 8px; background: #fbfcfe; }
+.cm-pic-option { display: flex !important; min-height: 42px; align-items: center; gap: 10px; margin: 0 !important; padding: 9px 10px; border-radius: 6px; color: #42536b; cursor: pointer; font-weight: 500 !important; }
+.cm-pic-option:hover { background: #f0f7f8; }
+.cm-pic-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.cm-pic-option input:focus-visible + .cm-pic-check { outline: 3px solid #347e85; outline-offset: 2px; }
+.cm-pic-check { display: flex; flex: 0 0 18px; width: 18px; height: 18px; align-items: center; justify-content: center; border: 1px solid #aebdca; border-radius: 4px; background: #fff; }
+.cm-pic-option input:checked + .cm-pic-check { border-color: #347e85; background: #347e85; }
+.cm-pic-option input:checked + .cm-pic-check:after { width: 9px; height: 5px; border-bottom: 2px solid #fff; border-left: 2px solid #fff; content: ""; transform: rotate(-45deg) translate(1px, -1px); }
+.cm-pic-option[hidden], .cm-pic-no-results[hidden] { display: none !important; }
+.cm-pic-empty, .cm-pic-no-results { margin: 0; padding: 14px; color: #718198; font-size: 13px; text-align: center; }
 .cm-table-actions { white-space: nowrap; }
 .cm-table-actions form { display: inline-block; }
 .cm-card .table-responsive { width: 100%; margin-top: 12px; }
