@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="form-group"><label>Tanggal <input type="date" name="expense_date" class="form-control" value="<?= date('Y-m-d') ?>" required></label></div>
         <div class="form-group"><label>Kategori <select name="category_id" class="form-control" required><option value="">Pilih kategori</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"><?= html_escape($category['name']) ?></option><?php endforeach; ?></select></label></div>
         <div class="form-group"><label>Keterangan <input name="description" class="form-control" maxlength="255" required></label></div>
-        <div class="form-group"><label>Nominal (Rp) <input name="amount" type="number" min="0.01" max="9999999999999.99" step="0.01" class="form-control" data-money-field aria-describedby="expense-format" required></label><span id="expense-format" class="help-block">Titik memisahkan ribuan, koma untuk desimal: 1.000.000,50.</span></div>
+        <div class="form-group"><label>Nominal (Rp) <input name="amount" type="number" min="1" max="9999999999999" step="1" class="form-control" data-money-field data-money-whole="1" aria-describedby="expense-format" required></label><span id="expense-format" class="help-block">Masukkan rupiah bulat, misalnya 1.000.000.</span></div>
         <div class="form-group"><label>Bukti (JPG, PNG, PDF; maks. 2 MB) <input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf"></label></div>
         </div>
         <button class="btn btn-primary">Simpan beban</button>

@@ -25,6 +25,7 @@ class Projects extends MY_Controller
             'name' => '', 'client_id' => '', 'start_date' => '', 'target_date' => '',
             'status' => 'berjalan', 'deal_amount' => ''
         );
+        $original_deal = $id ? $project['deal_amount'] : NULL;
         $stages = $id ? $this->projects->milestones($id) : array();
         $selected = $id ? $this->projects->pic_ids($id) : array();
         $clients = $this->db->order_by('name')->get('clients')->result_array();
@@ -52,8 +53,8 @@ class Projects extends MY_Controller
                 || !valid_date($project['start_date']) || !valid_date($project['target_date'])
                 || $project['target_date'] < $project['start_date']
                 || !in_array($project['status'], array('berjalan', 'selesai', 'dibatalkan'), TRUE)
-                || !valid_money($project['deal_amount'])) {
-                $error = 'Data proyek tidak valid. Periksa nama, klien, tanggal, status, dan nominal.';
+                || !valid_input_money($project['deal_amount'], $original_deal)) {
+                $error = 'Data proyek tidak valid. Periksa nama, klien, tanggal, status, dan nominal. Nominal baru harus dalam rupiah bulat.';
             } elseif (!is_array($selected) || !$selected || count(array_filter($selected, 'is_string')) !== count($selected)
                 || count($selected) !== count(array_unique($selected))
                 || array_diff($selected, $valid_employees)) {
@@ -123,7 +124,7 @@ class Projects extends MY_Controller
                 }
             }
         }
-        $this->render('project_form', compact('id', 'project', 'stages', 'selected', 'clients', 'employees', 'error'));
+        $this->render('project_form', compact('id', 'project', 'stages', 'selected', 'clients', 'employees', 'error', 'original_deal'));
     }
 
     public function detail($id)
@@ -199,7 +200,7 @@ class Projects extends MY_Controller
         $amount = (string) $this->input->post('amount');
         $error = '';
         if (!$this->valid_expense($date, $category, $description, $amount)) {
-            $error = 'Tanggal, kategori, keterangan, atau nominal beban tidak valid.';
+            $error = 'Tanggal, kategori, keterangan, atau nominal beban tidak valid. Nominal baru harus dalam rupiah bulat.';
         } else {
             try {
                 if (!$this->db->trans_begin()) {
@@ -239,6 +240,7 @@ class Projects extends MY_Controller
         if (!$expense) {
             show_404();
         }
+        $original_amount = $expense['amount'];
         $categories = $this->db->order_by('name')->get('expense_categories')->result_array();
         $error = '';
         if ($this->input->method() === 'post') {
@@ -246,8 +248,8 @@ class Projects extends MY_Controller
             $expense['category_id'] = (string) $this->input->post('category_id');
             $expense['description'] = trim((string) $this->input->post('description'));
             $expense['amount'] = (string) $this->input->post('amount');
-            if (!$this->valid_expense($expense['expense_date'], $expense['category_id'], $expense['description'], $expense['amount'])) {
-                $error = 'Tanggal, kategori, keterangan, atau nominal beban tidak valid.';
+            if (!$this->valid_expense($expense['expense_date'], $expense['category_id'], $expense['description'], $expense['amount'], $original_amount)) {
+                $error = 'Tanggal, kategori, keterangan, atau nominal beban tidak valid. Nominal baru harus dalam rupiah bulat.';
             } else {
                 try {
                     if (!$this->db->trans_begin()) {
@@ -278,14 +280,14 @@ class Projects extends MY_Controller
                 }
             }
         }
-        $this->render('expense_form', compact('project', 'expense', 'categories', 'error'));
+        $this->render('expense_form', compact('project', 'expense', 'categories', 'error', 'original_amount'));
     }
 
-    private function valid_expense($date, $category, $description, $amount)
+    private function valid_expense($date, $category, $description, $amount, $original_amount = NULL)
     {
         return valid_date($date) && ctype_digit($category)
             && (bool) $this->db->where('id', $category)->get('expense_categories')->row_array()
-            && $description !== '' && mb_strlen($description) <= 255 && valid_money($amount)
+            && $description !== '' && mb_strlen($description) <= 255 && valid_input_money($amount, $original_amount)
             && money_cents($amount) > 0;
     }
 

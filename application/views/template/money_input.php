@@ -41,6 +41,11 @@ window.MoneyInput = (function ($) {
             (input.getAttribute('min') !== null && cents(number) < cents(input.getAttribute('min'))) ||
             (input.getAttribute('max') !== null && cents(number) > cents(input.getAttribute('max'))))) {
             message = 'Nominal berada di luar batas yang diizinkan.';
+        } else if (number && input.getAttribute('data-money-whole') === '1' && cents(number) % 100n !== 0n) {
+            var original = input.getAttribute('data-money-original');
+            if (!original || !/^\d+(?:\.\d{1,2})?$/.test(original) || cents(number) !== cents(original)) {
+                message = 'Nominal baru harus dalam rupiah bulat.';
+            }
         }
         input.setCustomValidity(message);
     }
@@ -52,17 +57,20 @@ window.MoneyInput = (function ($) {
 
     function init(input, initial) {
         var $input = $(input);
-        $input.attr('type', 'text').attr('inputmode', 'decimal').attr('data-money', '1')
-            .attr('placeholder', 'Contoh: 1.000,50')
-            .attr('title', 'Gunakan koma untuk desimal dan titik untuk ribuan, misalnya 1.000,50.');
+        var whole = input.getAttribute('data-money-whole') === '1';
+        var hasFraction = initial && /^\d+(?:\.\d{1,2})?$/.test(initial) && cents(initial) % 100n !== 0n;
+        var decimalPlaces = whole && !hasFraction ? 0 : 2;
+        $input.attr('type', 'text').attr('inputmode', whole ? 'numeric' : 'decimal').attr('data-money', '1')
+            .attr('placeholder', whole ? 'Contoh: 1.000.000' : 'Contoh: 1.000,50')
+            .attr('title', whole ? 'Masukkan rupiah bulat; titik ribuan ditambahkan otomatis.' : 'Gunakan koma untuk desimal dan titik untuk ribuan, misalnya 1.000,50.');
         input.value = '';
         var instance = new AutoNumeric(input, '', {
             digitGroupSeparator: '.',
             decimalCharacter: ',',
             decimalCharacterAlternative: null,
-            decimalPlaces: 2,
+            decimalPlaces: decimalPlaces,
             minimumValue: input.getAttribute('data-money-negative') === '1' ? '-' + maxAmount : '0',
-            maximumValue: maxAmount,
+            maximumValue: whole && decimalPlaces === 0 ? '9999999999999' : maxAmount,
             overrideMinMaxLimits: 'ignore',
             emptyInputBehavior: 'null',
             selectOnFocus: false,
@@ -73,10 +81,16 @@ window.MoneyInput = (function ($) {
         });
         instances.set(input, instance);
         input.addEventListener('keydown', function (event) {
-            if (event.key === '.' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            if ((event.key === '.' || (whole && event.key === ',')) && !event.ctrlKey && !event.metaKey && !event.altKey) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
-                reject(input, 'Gunakan koma untuk desimal; titik ribuan ditambahkan otomatis.');
+                reject(input, whole ? 'Masukkan rupiah bulat; titik ribuan ditambahkan otomatis.' : 'Gunakan koma untuk desimal; titik ribuan ditambahkan otomatis.');
+            }
+        }, true);
+        input.addEventListener('beforeinput', function (event) {
+            if (whole && event.inputType !== 'insertFromPaste' && event.data && /[,.]/.test(event.data) && event.cancelable) {
+                event.preventDefault();
+                reject(input, 'Masukkan rupiah bulat; titik ribuan ditambahkan otomatis.');
             }
         }, true);
         input.addEventListener('paste', function (event) {
@@ -84,14 +98,21 @@ window.MoneyInput = (function ($) {
             var combined = input.value.slice(0, input.selectionStart) + pasted + input.value.slice(input.selectionEnd);
             var combinedPattern = input.getAttribute('data-money-negative') === '1'
                 ? /^-?\d*(?:,\d{0,2})?$/ : /^\d*(?:,\d{0,2})?$/;
-            if (!pasted || !validFormat(pasted, input) ||
+            if (!pasted || (whole && pasted.indexOf(',') !== -1) || !validFormat(pasted, input) ||
                 !combinedPattern.test(combined.replace(/\./g, ''))) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
-                reject(input, 'Tempel nominal dalam format Indonesia, misalnya 1.000,50, dengan maksimal dua desimal.');
+                reject(input, whole ? 'Tempel nominal rupiah bulat, misalnya 1.000.000.' : 'Tempel nominal dalam format Indonesia, misalnya 1.000,50, dengan maksimal dua desimal.');
             }
         }, true);
         $input.on('input keyup blur change paste', function () {
+            if (whole && decimalPlaces !== 0 && this !== document.activeElement) {
+                var current = instance.getNumericString();
+                if (!current || cents(current) % 100n === 0n) {
+                    decimalPlaces = 0;
+                    instance.update({ decimalPlaces: 0, maximumValue: '9999999999999' });
+                }
+            }
             validate(this);
         });
         set(input, initial == null ? '' : initial);

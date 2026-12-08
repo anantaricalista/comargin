@@ -10,7 +10,7 @@
                 <?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>" <?= (string) $expense['category_id'] === (string) $category['id'] ? 'selected' : '' ?>><?= html_escape($category['name']) ?></option><?php endforeach; ?>
             </select></label></div>
             <div class="form-group"><label>Keterangan <input name="description" class="form-control" maxlength="255" value="<?= html_escape($expense['description']) ?>" required></label></div>
-            <div class="form-group"><label>Nominal (Rp) <input name="amount" type="number" min="0.01" max="9999999999999.99" step="0.01" class="form-control" data-money-field aria-describedby="expense-format" value="<?= html_escape($expense['amount']) ?>" required></label><span id="expense-format" class="help-block">Titik memisahkan ribuan, koma untuk desimal: 1.000.000,50.</span></div>
+            <div class="form-group"><label>Nominal (Rp) <input name="amount" type="number" min="<?= money_cents($original_amount) % 100 !== 0 ? '0.01' : '1' ?>" max="9999999999999.99" step="<?= money_cents($original_amount) % 100 !== 0 ? 'any' : '1' ?>" class="form-control" data-money-field data-money-whole="1" data-money-original="<?= html_escape($original_amount) ?>" aria-describedby="expense-format" value="<?= html_escape($expense['amount']) ?>" required></label><span id="expense-format" class="help-block">Masukkan rupiah bulat, misalnya 1.000.000.<?= money_cents($original_amount) % 100 !== 0 ? ' Nilai lama berdesimal boleh dipertahankan jika tidak diubah.' : '' ?></span></div>
         </div>
         <div class="form-group">
             <label>Bukti saat ini</label>

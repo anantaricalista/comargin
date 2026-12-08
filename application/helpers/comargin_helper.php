@@ -30,6 +30,12 @@ function valid_money($value)
     return is_string($value) && preg_match('/^(?:0|[1-9][0-9]{0,12})(?:\.[0-9]{1,2})?$/D', $value);
 }
 
+function valid_input_money($value, $original = NULL)
+{
+    return valid_money($value) && (money_cents($value) % 100 === 0
+        || ($original !== NULL && valid_money((string) $original) && money_cents($value) === money_cents($original)));
+}
+
 function valid_date($value)
 {
     $date = DateTime::createFromFormat('!Y-m-d', $value);
