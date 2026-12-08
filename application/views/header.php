@@ -20,6 +20,7 @@ $new_project = $controller === 'projects' && $method === 'edit' && !$this->uri->
     <link rel="stylesheet" href="<?= base_url('assets/css/comargin.css') ?>">
 </head>
 <body class="cb-layout">
+<script>document.body.classList.add('cb-sidebar-collapsed');</script>
 <header class="cb-topbar">
     <button type="button" class="cb-menu-toggle" aria-label="Buka menu navigasi" aria-controls="cb-sidebar" aria-expanded="false">
         <span class="glyphicon glyphicon-menu-hamburger" aria-hidden="true"></span>
