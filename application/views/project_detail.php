@@ -16,7 +16,7 @@ $cost = money_cents($project['total_expenses']);
     <?php if ($can_profit): ?><p>Laba kotor: <strong><?= rupiah_cents($deal - $cost) ?></strong> &middot; Margin: <?= $deal ? number_format(($deal - $cost) / $deal * 100, 2, ',', '.').'%' : 'Tidak tersedia' ?></p><?php endif; ?>
 </div>
 <div class="cm-card">
-    <h2>Tahapan</h2>
+    <div class="cm-card-heading"><div><h2>Tahapan proyek</h2><p>Perbarui status, catatan, dan bukti progres setiap tahapan.</p></div></div>
     <?php foreach ($stages as $stage): ?>
         <div class="panel panel-default"><div class="panel-body">
             <h3><?= html_escape($stage['name']) ?> <small><?= html_escape($stage['weight']) ?>%</small></h3>
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <div class="cm-card">
-    <h2>Catat beban</h2>
+    <div class="cm-card-heading"><div><h2>Catat beban</h2><p>Tambahkan pengeluaran beserta bukti transaksi.</p></div></div>
     <?= form_open_multipart('projects/expense/'.$project['id']) ?>
         <div class="form-group"><label>Tanggal <input type="date" name="expense_date" class="form-control" value="<?= date('Y-m-d') ?>" required></label></div>
         <div class="form-group"><label>Kategori <select name="category_id" class="form-control" required><option value="">Pilih kategori</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"><?= html_escape($category['name']) ?></option><?php endforeach; ?></select></label></div>
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <?= form_close() ?>
 </div>
 <div class="cm-card table-responsive">
-    <h2>Rincian beban</h2>
+    <div class="cm-card-heading"><div><h2>Rincian beban</h2><p>Riwayat pengeluaran proyek.</p></div></div>
     <table class="table table-striped datatable"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Dicatat oleh</th><th>Bukti</th></tr></thead><tbody>
         <?php foreach ($expenses as $expense): ?><tr>
             <td><?= html_escape($expense['expense_date']) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?= html_escape($expense['author_name']) ?></td>

@@ -26,6 +26,8 @@ Owner dapat melihat laba; akses laba untuk admin dapat diaktifkan melalui
 berstatus selesai; bobot proyek harus tepat 100%. Margin tidak tersedia jika
 nominal deal nol. Filter periode dashboard dan laporan menggunakan tanggal
 mulai proyek. Laporan cetak dapat disimpan sebagai PDF melalui browser.
+Tampilan mengadaptasi aset layout, tombol, dan master dari proyek Co-Balance
+(``anantaricalista/cobalance``, lisensi MIT).
 
 ###################
 What is CodeIgniter

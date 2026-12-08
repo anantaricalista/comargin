@@ -1,5 +1,6 @@
 <div class="cm-card">
     <h1><?= $id ? 'Edit proyek' : 'Proyek baru' ?></h1>
+    <p>Lengkapi informasi proyek, penanggung jawab, dan tahapan pekerjaan.</p>
     <?php if ($error): ?><div class="alert alert-danger"><?= html_escape($error) ?></div><?php endif; ?>
     <?= form_open('projects/edit/'.$id, array('id' => 'project-form')) ?>
         <div class="form-group"><label for="name">Nama proyek</label><input id="name" name="name" class="form-control" maxlength="150" required value="<?= html_escape($project['name']) ?>"></div>

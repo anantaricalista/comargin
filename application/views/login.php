@@ -6,17 +6,16 @@
     <title>Masuk - Co-Margin</title>
     <link rel="icon" href="<?= base_url('assets/img/favicon-32.png') ?>">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-    <style>
-        body { background:#f4f6f9; }
-        .login { max-width:400px; margin:10vh auto; padding:28px; background:white; border-radius:8px; box-shadow:0 2px 12px rgba(0,0,0,.1); }
-        .login img { width:52px; }
-    </style>
+    <link rel="stylesheet" href="<?= base_url('assets/css/comargin.css') ?>">
 </head>
-<body>
-<main class="login">
-    <img src="<?= base_url('assets/img/cobalance-logo.png') ?>" alt="">
-    <h1>Co-Margin</h1>
-    <p>Masuk ke ruang kerja Anda.</p>
+<body class="cm-login-page">
+<main class="cm-login">
+    <div class="cm-login-brand">
+        <span class="cm-login-mark"><img src="<?= base_url('assets/img/cobalance-logo.png') ?>" alt=""></span>
+        <span>Co-Margin<small>Monitoring proyek</small></span>
+    </div>
+    <h1>Selamat datang</h1>
+    <p class="cm-login-intro">Masuk untuk memantau proyek dan aktivitas Anda.</p>
     <?php if ($message = $this->session->flashdata('error')): ?>
         <div class="alert alert-danger"><?= html_escape($message) ?></div>
     <?php endif; ?>

@@ -1,5 +1,6 @@
 <div class="cm-card no-print">
     <h1>Laporan proyek</h1>
+    <p>Susun laporan proyek berdasarkan proyek atau periode tanggal mulai.</p>
     <form method="get" class="form-inline">
         <label>Proyek <select name="project_id" class="form-control"><option value="">Semua proyek</option><?php foreach ($all_projects as $option): ?><option value="<?= (int) $option['id'] ?>" <?= $filters['project_id'] === (string) $option['id'] ? 'selected' : '' ?>><?= html_escape($option['name']) ?></option><?php endforeach; ?></select></label>
         <label>Mulai dari <input type="date" name="from" class="form-control" value="<?= html_escape($filters['from']) ?>"></label>

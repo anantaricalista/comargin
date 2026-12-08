@@ -1,6 +1,8 @@
 <div class="cm-card">
-    <h1><?= html_escape($info['label']) ?></h1>
-    <p><a class="btn btn-primary" href="<?= site_url('master/edit/'.$type) ?>">Tambah</a></p>
+    <div class="cm-card-heading">
+        <div><h1><?= html_escape($info['label']) ?></h1><p>Kelola data <?= html_escape(strtolower($info['label'])) ?> yang digunakan dalam proyek.</p></div>
+        <a class="btn btn-primary" href="<?= site_url('master/edit/'.$type) ?>"><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Tambah</a>
+    </div>
     <div class="table-responsive">
         <table class="table table-striped datatable">
             <thead><tr><th>Nama</th><th>Aksi</th></tr></thead>

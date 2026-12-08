@@ -1,5 +1,9 @@
+<div class="cm-dashboard-heading">
+    <div><h1>Monitoring proyek</h1><p>Pantau progres dan kondisi proyek dalam satu tempat.</p></div>
+    <?php if ($current_user['role'] !== 'pegawai'): ?><a class="btn btn-primary" href="<?= site_url('projects/edit') ?>"><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Proyek baru</a><?php endif; ?>
+</div>
 <div class="cm-card">
-    <h1>Monitoring proyek</h1>
+    <div class="cm-card-heading"><div><h2>Filter proyek</h2><p>Pilih periode tanggal mulai dan status proyek.</p></div></div>
     <form method="get" class="form-inline">
         <label for="from">Mulai dari</label>
         <input id="from" type="date" name="from" class="form-control" value="<?= html_escape($filters['from']) ?>">
@@ -15,16 +19,17 @@
     </form>
 </div>
 <div class="row">
-    <div class="col-sm-3"><div class="cm-card">Proyek aktif<br><strong><?= $summary['active'] ?></strong></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="cm-card cm-stat"><span class="cm-stat-label">Proyek aktif</span><strong class="cm-stat-value"><?= $summary['active'] ?></strong><span class="cm-stat-note">Proyek berstatus berjalan</span></div></div>
     <?php if ($current_user['role'] !== 'pegawai'): ?>
-        <div class="col-sm-3"><div class="cm-card">Total deal<br><strong><?= rupiah_cents($summary['deal']) ?></strong></div></div>
-        <div class="col-sm-3"><div class="cm-card">Total beban<br><strong><?= rupiah_cents($summary['expense']) ?></strong></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="cm-card cm-stat is-green"><span class="cm-stat-label">Total nilai deal</span><strong class="cm-stat-value"><?= rupiah_cents($summary['deal']) ?></strong><span class="cm-stat-note">Nilai proyek terpilih</span></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="cm-card cm-stat is-orange"><span class="cm-stat-label">Total beban</span><strong class="cm-stat-value"><?= rupiah_cents($summary['expense']) ?></strong><span class="cm-stat-note">Pengeluaran proyek terpilih</span></div></div>
     <?php endif; ?>
     <?php if ($can_profit): ?>
-        <div class="col-sm-3"><div class="cm-card">Laba kotor<br><strong><?= rupiah_cents($summary['profit']) ?></strong><br>Rata-rata margin: <?= number_format($summary['margin_count'] ? $summary['margin_total'] / $summary['margin_count'] : 0, 2, ',', '.') ?>%</div></div>
+        <div class="col-sm-6 col-lg-3"><div class="cm-card cm-stat is-purple"><span class="cm-stat-label">Laba kotor</span><strong class="cm-stat-value"><?= rupiah_cents($summary['profit']) ?></strong><span class="cm-stat-note">Rata-rata margin: <?= number_format($summary['margin_count'] ? $summary['margin_total'] / $summary['margin_count'] : 0, 2, ',', '.') ?>%</span></div></div>
     <?php endif; ?>
 </div>
 <div class="cm-card table-responsive">
+    <div class="cm-card-heading"><div><h2>Daftar proyek</h2><p>Progres, jadwal, dan ringkasan proyek.</p></div></div>
     <table class="table table-striped datatable">
         <thead><tr><th>Proyek</th><th>Klien</th><th>Status</th><th>Target</th><th>Jadwal</th><th>Progres</th><?php if ($current_user['role'] !== 'pegawai'): ?><th>Deal</th><th>Beban</th><?php endif; ?><?php if ($can_profit): ?><th>Laba</th><?php endif; ?></tr></thead>
         <tbody>
@@ -32,7 +37,7 @@
             <tr>
                 <td><a href="<?= site_url('projects/detail/'.$row['id']) ?>"><?= html_escape($row['name']) ?></a></td>
                 <td><?= html_escape($row['client_name']) ?></td>
-                <td><?= html_escape($row['status']) ?></td>
+                <td><span class="cm-status <?= $row['status'] === 'berjalan' ? 'is-running' : ($row['status'] === 'selesai' ? 'is-done' : 'is-cancelled') ?>"><?= html_escape(ucfirst($row['status'])) ?></span></td>
                 <td><?= html_escape($row['target_date']) ?></td>
                 <td><?= $row['status'] !== 'berjalan' ? '-' : ($row['target_date'] < date('Y-m-d') ? '<span class="label label-danger">Terlambat</span>' : '<span class="label label-success">On-track</span>') ?></td>
                 <td><div class="progress"><div class="progress-bar" role="progressbar" aria-valuenow="<?= (float) $row['progress'] ?>" aria-valuemin="0" aria-valuemax="100" style="width:<?= (float) $row['progress'] ?>%"><?= (float) $row['progress'] ?>%</div></div></td>
