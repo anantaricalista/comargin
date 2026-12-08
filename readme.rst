@@ -28,13 +28,7 @@ meskipun hanya lampiran terbaru ditampilkan pada proyek.
 Pastikan ``upload_max_filesize`` dan ``post_max_size`` PHP cukup besar,
 serta ``max_allowed_packet`` MySQL/MariaDB minimal 8 MB.
 
-Untuk instalasi lama, buat cadangan database dan ``application/uploads``,
-hentikan akses aplikasi, terapkan perubahan skema yang diberikan secara
-terpisah, lalu jalankan ``php index.php media_migrate`` dari direktori aplikasi.
-Perintah ini aman dijalankan ulang dan melaporkan berkas yang gagal; perbaiki
-semua kesalahan lalu jalankan kembali sebelum mengaktifkan aplikasi. Berkas
-lama tidak dihapus otomatis: setelah hasil migrasi dan cadangan diverifikasi,
-bersihkan salinan lama secara manual. Sertakan tabel ``media`` dalam backup.
+Sertakan tabel ``media`` dalam backup database.
 
 Owner dapat melihat laba; akses laba untuk admin dapat diaktifkan melalui
 ``application/config/comargin.php``. Progres adalah jumlah bobot tahapan
