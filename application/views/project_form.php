@@ -15,7 +15,7 @@
         <div class="form-group"><label for="status">Status</label><select id="status" name="status" class="form-control">
             <?php foreach (array('berjalan', 'selesai', 'dibatalkan') as $status): ?><option value="<?= $status ?>" <?= $project['status'] === $status ? 'selected' : '' ?>><?= ucfirst($status) ?></option><?php endforeach; ?>
         </select></div>
-        <div class="form-group"><label for="deal">Nominal deal (Rp)</label><input id="deal" name="deal_amount" type="number" min="0" max="9999999999999.99" step="0.01" class="form-control" required value="<?= html_escape($project['deal_amount']) ?>"></div>
+        <div class="form-group"><label for="deal">Nominal deal (Rp)</label><input id="deal" name="deal_amount" type="number" min="0" max="9999999999999.99" step="0.01" class="form-control" data-money-field aria-describedby="deal-format" required value="<?= html_escape($project['deal_amount']) ?>"><span id="deal-format" class="help-block">Titik memisahkan ribuan, koma untuk desimal: 1.000.000,50.</span></div>
         </div>
         <div class="cm-section-heading"><h2>Penanggung jawab</h2><p>Pilih satu atau lebih pegawai sebagai PIC proyek.</p></div>
         <?php $selected_pic_ids = array_map('strval', is_array($selected) ? $selected : array()); ?>
