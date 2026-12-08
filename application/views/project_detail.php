@@ -11,7 +11,7 @@ foreach ($stages as $stage) {
 ?>
 <div class="cm-card" id="ringkasan-proyek">
     <div class="cm-card-heading">
-        <div><h1><?= html_escape($project['name']) ?></h1><p><?= html_escape($project['client_name']) ?> &middot; <?= html_escape($project['start_date']) ?> sampai <?= html_escape($project['target_date']) ?></p></div>
+        <div><h1><?= html_escape($project['name']) ?></h1><p><?= html_escape($project['client_name']) ?> &middot; <?= html_escape(tanggal_indonesia($project['start_date'])) ?> sampai <?= html_escape(tanggal_indonesia($project['target_date'])) ?></p></div>
         <span class="cm-status <?= $project['status'] === 'berjalan' ? 'is-running' : ($project['status'] === 'selesai' ? 'is-done' : 'is-cancelled') ?>"><?= html_escape(ucfirst($project['status'])) ?></span>
     </div>
     <div class="cm-project-summary">
@@ -50,7 +50,7 @@ foreach ($stages as $stage) {
                 <span class="cm-stage-number" aria-hidden="true"><?= $index + 1 ?></span>
                 <span class="cm-stage-title">
                     <strong><?= html_escape($stage['name']) ?></strong>
-                    <span>Bobot <?= html_escape($stage['weight']) ?>%<?php if ($stage['actual_date']): ?> &middot; Selesai <?= html_escape($stage['actual_date']) ?><?php endif; ?></span>
+                    <span>Bobot <?= html_escape($stage['weight']) ?>%<?php if ($stage['actual_date']): ?> &middot; Selesai <?= html_escape(tanggal_indonesia($stage['actual_date'])) ?><?php endif; ?></span>
                 </span>
                 <span class="cm-status <?= $stage['status'] === 'selesai' ? 'is-done' : ($stage['status'] === 'sedang_berjalan' ? 'is-running' : '') ?>"><?= html_escape(isset($stage_labels[$stage['status']]) ? $stage_labels[$stage['status']] : $stage['status']) ?></span>
                 <span class="cm-stage-chevron glyphicon glyphicon-chevron-down" aria-hidden="true"></span>
@@ -115,8 +115,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="table-responsive">
     <table class="table table-striped datatable"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Dicatat oleh</th><th>Bukti</th><?php if ($current_user['role'] !== 'pegawai'): ?><th>Aksi</th><?php endif; ?></tr></thead><tbody>
         <?php foreach ($expenses as $expense): ?><tr>
-            <td><?= html_escape($expense['expense_date']) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td>
-            <td><?= html_escape($expense['author_name']) ?><br><small>@<?= html_escape($expense['author_username']) ?></small><?php if ($expense['updated_by']): ?><br><small>Diubah oleh <?= html_escape($expense['editor_name']) ?> (@<?= html_escape($expense['editor_username']) ?>)<br><?= html_escape($expense['updated_at']) ?> UTC</small><?php endif; ?></td>
+            <td data-order="<?= html_escape($expense['expense_date']) ?>"><?= html_escape(tanggal_indonesia($expense['expense_date'])) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td>
+            <td><?= html_escape($expense['author_name']) ?><br><small>@<?= html_escape($expense['author_username']) ?></small><?php if ($expense['updated_by']): ?><br><small>Diubah oleh <?= html_escape($expense['editor_name']) ?> (@<?= html_escape($expense['editor_username']) ?>)<br><time class="cm-local-time" datetime="<?= html_escape(str_replace(' ', 'T', $expense['updated_at']).'Z') ?>"><?= html_escape(tanggal_indonesia(substr($expense['updated_at'], 0, 10)).' '.substr($expense['updated_at'], 11)) ?> UTC</time></small><?php endif; ?></td>
             <td><?php if ($expense['media_id']): ?><button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#expense-preview-modal" data-preview-url="<?= site_url('projects/attachment/expense/'.$expense['id'].'/preview') ?>" data-download-url="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>" data-description="<?= html_escape($expense['description']) ?>" aria-label="Lihat bukti: <?= html_escape($expense['description']) ?>"><span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span> Lihat</button><?php else: ?>–<?php endif; ?></td>
             <?php if ($current_user['role'] !== 'pegawai'): ?><td><a class="btn btn-default btn-sm" href="<?= site_url('projects/edit_expense/'.$project['id'].'/'.$expense['id']) ?>">Edit</a></td><?php endif; ?>
         </tr><?php endforeach; ?>

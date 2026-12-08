@@ -37,7 +37,7 @@
                 <td><a href="<?= site_url('projects/detail/'.$row['id']) ?>"><?= html_escape($row['name']) ?></a></td>
                 <td><?= html_escape($row['client_name']) ?></td>
                 <td><span class="cm-status <?= $row['status'] === 'berjalan' ? 'is-running' : ($row['status'] === 'selesai' ? 'is-done' : 'is-cancelled') ?>"><?= html_escape(ucfirst($row['status'])) ?></span></td>
-                <td><?= html_escape($row['target_date']) ?></td>
+                <td data-order="<?= html_escape($row['target_date']) ?>"><?= html_escape(tanggal_indonesia($row['target_date'])) ?></td>
                 <td><?= $row['status'] !== 'berjalan' ? '-' : ($row['target_date'] < date('Y-m-d') ? '<span class="label label-danger">Terlambat</span>' : '<span class="label label-success">On-track</span>') ?></td>
                 <td><div class="cm-progress"><div class="progress"><div class="progress-bar" role="progressbar" aria-label="Progres proyek" aria-valuenow="<?= (float) $row['progress'] ?>" aria-valuemin="0" aria-valuemax="100" style="width:<?= (float) $row['progress'] ?>%"></div></div><span><?= (float) $row['progress'] ?>%</span></div></td>
                 <?php if ($current_user['role'] !== 'pegawai'): ?><td><?= rupiah($row['deal_amount']) ?></td><td><?= rupiah($row['total_expenses']) ?></td><?php endif; ?>

@@ -5,6 +5,18 @@
 <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap.min.js"></script>
 <script src="<?= base_url('assets/js/cobalance-layout.js') ?>"></script>
+<script>
+document.querySelectorAll('time.cm-local-time').forEach(function (element) {
+    var date = new Date(element.getAttribute('datetime'));
+    if (isNaN(date.getTime())) return;
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    function pad(value) { return String(value).padStart(2, '0'); }
+    var offset = -date.getTimezoneOffset();
+    var zone = 'UTC' + (offset >= 0 ? '+' : '-') + pad(Math.floor(Math.abs(offset) / 60)) + ':' + pad(Math.abs(offset) % 60);
+    element.textContent = pad(date.getDate()) + '-' + months[date.getMonth()] + '-' + date.getFullYear()
+        + ' ' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds()) + ' ' + zone;
+});
+</script>
 <?php if ($this->router->fetch_class() === 'projects' && in_array($this->router->fetch_method(), array('edit', 'detail', 'edit_expense'), TRUE)): ?>
 <script src="<?= base_url('assets/vendor/autonumeric/autoNumeric.min.js') ?>"></script>
 <?php $this->load->view('template/money_input'); ?>

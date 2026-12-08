@@ -42,6 +42,8 @@ sementara pencatat awal tetap tersimpan. Perubahan sebelum fitur ini tidak dapat
 direkonstruksi. Fitur ini bukan riwayat lengkap perubahan dan tidak dengan
 sendirinya mencegah kecurangan. Kolom ``expenses.updated_by`` dan
 ``expenses.updated_at`` harus ditambahkan ke database sebelum versi ini dipakai.
+Waktu perubahan pada halaman dan laporan cetak ditampilkan sesuai zona waktu
+browser; tanpa JavaScript ditampilkan dalam UTC. Ekspor CSV tetap menggunakan UTC.
 Tampilan mengadaptasi aset layout, tombol, dan master dari proyek Co-Balance
 (``anantaricalista/cobalance``, lisensi MIT).
 

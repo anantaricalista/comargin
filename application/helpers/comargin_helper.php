@@ -41,3 +41,16 @@ function valid_date($value)
     $date = DateTime::createFromFormat('!Y-m-d', $value);
     return $date && $date->format('Y-m-d') === $value;
 }
+
+function tanggal_indonesia($value)
+{
+    if (!$value) {
+        return '-';
+    }
+    if (!valid_date($value)) {
+        log_message('error', 'Tanggal tidak valid untuk ditampilkan: '.$value);
+        return $value;
+    }
+    $months = array('Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des');
+    return substr($value, 8, 2).'-'.$months[(int) substr($value, 5, 2) - 1].'-'.substr($value, 0, 4);
+}

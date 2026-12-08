@@ -16,7 +16,7 @@
 </div>
 <div class="cm-print-heading">
     <h1>Laporan proyek</h1>
-    <p>Periode tanggal mulai: <?= html_escape($filters['from'] ?: 'Semua') ?> &ndash; <?= html_escape($filters['to'] ?: 'Semua') ?></p>
+    <p>Periode tanggal mulai: <?= html_escape($filters['from'] ? tanggal_indonesia($filters['from']) : 'Semua') ?> &ndash; <?= html_escape($filters['to'] ? tanggal_indonesia($filters['to']) : 'Semua') ?></p>
 </div>
 <?php foreach ($rows as $row): ?>
     <div class="cm-card">
@@ -28,11 +28,11 @@
         <?php endif; ?></p>
         <h3>Tahapan</h3>
         <div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Tahapan</th><th>Bobot</th><th>Status</th><th>Aktual</th><th>Catatan</th><th>Bukti</th></tr></thead><tbody>
-        <?php foreach ($row['stages'] as $stage): ?><tr><td><?= html_escape($stage['name']) ?></td><td><?= html_escape($stage['weight']) ?>%</td><td><?= html_escape($stage['status']) ?></td><td><?= html_escape($stage['actual_date'] ?: '') ?></td><td><?= html_escape($stage['notes'] ?: '') ?></td><td><?php if ($stage['media_id']): ?><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>">Unduh</a><?php endif; ?></td></tr><?php endforeach; ?>
+        <?php foreach ($row['stages'] as $stage): ?><tr><td><?= html_escape($stage['name']) ?></td><td><?= html_escape($stage['weight']) ?>%</td><td><?= html_escape($stage['status']) ?></td><td><?= html_escape(tanggal_indonesia($stage['actual_date'])) ?></td><td><?= html_escape($stage['notes'] ?: '') ?></td><td><?php if ($stage['media_id']): ?><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>">Unduh</a><?php endif; ?></td></tr><?php endforeach; ?>
         </tbody></table></div>
         <h3>Beban</h3>
         <div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Dicatat oleh</th><th>Bukti</th></tr></thead><tbody>
-        <?php foreach ($row['expenses'] as $expense): ?><tr><td><?= html_escape($expense['expense_date']) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?= html_escape($expense['author_name']) ?> (@<?= html_escape($expense['author_username']) ?>)<?php if ($expense['updated_by']): ?><br><small>Diubah oleh <?= html_escape($expense['editor_name']) ?> (@<?= html_escape($expense['editor_username']) ?>)<br><?= html_escape($expense['updated_at']) ?> UTC</small><?php endif; ?></td><td><?php if ($expense['media_id']): ?><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">Unduh</a><?php endif; ?></td></tr><?php endforeach; ?>
+        <?php foreach ($row['expenses'] as $expense): ?><tr><td><?= html_escape(tanggal_indonesia($expense['expense_date'])) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?= html_escape($expense['author_name']) ?> (@<?= html_escape($expense['author_username']) ?>)<?php if ($expense['updated_by']): ?><br><small>Diubah oleh <?= html_escape($expense['editor_name']) ?> (@<?= html_escape($expense['editor_username']) ?>)<br><time class="cm-local-time" datetime="<?= html_escape(str_replace(' ', 'T', $expense['updated_at']).'Z') ?>"><?= html_escape(tanggal_indonesia(substr($expense['updated_at'], 0, 10)).' '.substr($expense['updated_at'], 11)) ?> UTC</time></small><?php endif; ?></td><td><?php if ($expense['media_id']): ?><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">Unduh</a><?php endif; ?></td></tr><?php endforeach; ?>
         </tbody></table></div>
     </div>
 <?php endforeach; ?>
