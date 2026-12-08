@@ -7,8 +7,13 @@ fileinfo dan session, serta MySQL/MariaDB dengan InnoDB. Edit hostname,
 username, password dan database langsung di ``application/config/database.php``.
 Skema dan akun awal diimpor secara terpisah; tidak ada berkas SQL di repositori.
 Gunakan hash yang dihasilkan oleh ``password_hash`` untuk password akun awal.
+URL lokal dikonfigurasi sebagai ``http://localhost/comargin/``. Pada Apache,
+aktifkan ``mod_rewrite`` dan izinkan ``AllowOverride All`` untuk direktori
+aplikasi agar tautan tanpa ``index.php`` dapat berfungsi. Untuk server lain,
+konfigurasi rewrite ke ``index.php`` perlu disesuaikan.
 
-Atur URL produksi di ``application/config/config.php``, jalankan dengan
+Atur URL produksi di ``application/config/config.php`` dan sesuaikan
+``RewriteBase`` di ``.htaccess`` jika lokasi aplikasi berubah, jalankan dengan
 ``CI_ENV=production``, gunakan HTTPS, dan set ``APP_HTTPS=1`` agar cookie hanya
 dikirim melalui HTTPS. Pastikan direktori ``application/cache`` dan
 ``application/uploads`` dapat ditulis oleh server. Direktori ``application``
