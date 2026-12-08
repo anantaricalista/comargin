@@ -3,8 +3,10 @@ Co-Margin
 #########
 
 Co-Margin menggunakan PHP 8.2 atau lebih baru dengan ekstensi mysqli, mbstring,
-fileinfo dan session, serta MySQL/MariaDB dengan InnoDB. Edit hostname,
+fileinfo, curl dan session, serta MySQL/MariaDB dengan InnoDB. Edit hostname,
 username, password dan database langsung di ``application/config/database.php``.
+Jalankan ``composer install --no-dev --no-scripts`` di direktori aplikasi
+untuk memasang TCPDF yang diperlukan oleh ekspor PDF.
 Skema dan akun awal diimpor secara terpisah; tidak ada berkas SQL di repositori.
 Gunakan hash yang dihasilkan oleh ``password_hash`` untuk password akun awal.
 URL lokal dikonfigurasi sebagai ``http://localhost/comargin/``. Pada Apache,
@@ -34,7 +36,8 @@ Owner dapat melihat laba; akses laba untuk admin dapat diaktifkan melalui
 ``application/config/comargin.php``. Progres adalah jumlah bobot tahapan
 berstatus selesai; bobot proyek harus tepat 100%. Margin tidak tersedia jika
 nominal deal nol. Filter periode dashboard dan laporan menggunakan tanggal
-mulai proyek. Laporan cetak dapat disimpan sebagai PDF melalui browser.
+mulai proyek. Laporan dapat diekspor sebagai PDF menggunakan TCPDF atau
+dicetak melalui browser.
 Data pegawai dikelola oleh owner dan admin. Pegawai yang masih menjadi PIC
 atau memiliki riwayat beban tidak dapat dihapus agar data proyek tetap utuh.
 Setiap penyimpanan edit beban mencatat akun dan waktu perubahan terakhir (UTC),
@@ -43,7 +46,7 @@ direkonstruksi. Fitur ini bukan riwayat lengkap perubahan dan tidak dengan
 sendirinya mencegah kecurangan. Kolom ``expenses.updated_by`` dan
 ``expenses.updated_at`` harus ditambahkan ke database sebelum versi ini dipakai.
 Waktu perubahan pada halaman dan laporan cetak ditampilkan sesuai zona waktu
-browser; tanpa JavaScript ditampilkan dalam UTC. Ekspor CSV tetap menggunakan UTC.
+browser; tanpa JavaScript ditampilkan dalam UTC. Ekspor CSV dan PDF menggunakan UTC.
 Tampilan mengadaptasi aset layout, tombol, dan master dari proyek Co-Balance
 (``anantaricalista/cobalance``, lisensi MIT).
 

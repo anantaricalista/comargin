@@ -11,7 +11,8 @@
     <?php $query = http_build_query($filters); ?>
     <div class="cm-actions">
         <a class="btn btn-primary" href="<?= site_url('reports/index/csv').'?'.html_escape($query) ?>"><span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span> Ekspor CSV / Excel</a>
-        <a class="btn btn-default" href="<?= site_url('reports/index/print').'?'.html_escape($query) ?>"><span class="glyphicon glyphicon-print" aria-hidden="true"></span> Cetak / Simpan PDF</a>
+        <a class="btn btn-primary" href="<?= site_url('reports/index/pdf').'?'.html_escape($query) ?>"><span class="glyphicon glyphicon-file" aria-hidden="true"></span> Ekspor PDF</a>
+        <a class="btn btn-default" href="<?= site_url('reports/index/print').'?'.html_escape($query) ?>"><span class="glyphicon glyphicon-print" aria-hidden="true"></span> Cetak</a>
     </div>
 </div>
 <div class="cm-print-heading">

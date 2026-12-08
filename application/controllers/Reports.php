@@ -6,7 +6,7 @@ class Reports extends MY_Controller
     public function index($format = '')
     {
         $this->require_roles(array('owner', 'admin'));
-        if (!in_array($format, array('', 'csv', 'print'), TRUE)) {
+        if (!in_array($format, array('', 'csv', 'print', 'pdf'), TRUE)) {
             show_404();
         }
         $this->load->model('Project_model', 'projects');
@@ -21,7 +21,6 @@ class Reports extends MY_Controller
             show_error('Filter tidak valid.', 400);
         }
         $rows = $this->projects->listing($this->user, $filters);
-        $all_projects = $this->projects->listing($this->user);
         foreach ($rows as &$row) {
             $row['stages'] = $this->projects->milestones($row['id']);
             $row['expenses'] = $this->projects->expenses($row['id']);
@@ -62,6 +61,19 @@ class Reports extends MY_Controller
             fclose($stream);
             return;
         }
+        if ($format === 'pdf') {
+            $this->load->library('pdf');
+            $html = $this->load->view('report_pdf', compact('rows', 'filters', 'can_profit'), TRUE);
+            $content = $this->pdf->render($html);
+            $this->output->parse_exec_vars = FALSE;
+            $this->output->set_content_type('application/pdf')
+                ->set_header('Content-Disposition: attachment; filename="laporan-comargin.pdf"')
+                ->set_header('Cache-Control: private, no-store')
+                ->set_header('X-Content-Type-Options: nosniff')
+                ->set_output($content);
+            return;
+        }
+        $all_projects = $this->projects->listing($this->user);
         $print = $format === 'print';
         $this->render('report', compact('rows', 'all_projects', 'filters', 'can_profit', 'print'));
     }
