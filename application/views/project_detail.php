@@ -130,16 +130,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <p class="cm-preview-description"></p>
                 </div>
                 <div class="modal-body">
-                    <p class="cm-preview-message" role="status">Memuat pratinjau...</p>
-                    <img class="cm-preview-image" alt="Bukti beban" hidden>
-                    <div class="cm-preview-document" hidden>
-                        <div class="cm-preview-pages">
-                            <button type="button" class="btn btn-default btn-sm cm-preview-previous">Sebelumnya</button>
-                            <span class="cm-preview-page-number" aria-live="polite"></span>
-                            <button type="button" class="btn btn-default btn-sm cm-preview-next">Berikutnya</button>
-                        </div>
-                        <canvas class="cm-preview-canvas" role="img" aria-label="Halaman dokumen PDF"></canvas>
-                    </div>
+                    <?php $this->load->view('expense_preview'); ?>
                 </div>
                 <div class="modal-footer">
                     <a class="btn btn-primary cm-preview-download" href="#">Unduh bukti</a>
@@ -148,111 +139,18 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
         </div>
     </div>
+    <script src="<?= base_url('assets/js/expense-preview.js') ?>"></script>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         var modal = $('#expense-preview-modal');
-        var request, objectUrl, pdfDocument, renderTask, pageNumber;
-        var image = modal.find('.cm-preview-image')[0];
-        var documentPreview = modal.find('.cm-preview-document')[0];
-        var canvas = modal.find('.cm-preview-canvas')[0];
-        var previous = modal.find('.cm-preview-previous')[0];
-        var next = modal.find('.cm-preview-next')[0];
-        var pageLabel = modal.find('.cm-preview-page-number')[0];
-        var message = modal.find('.cm-preview-message')[0];
-        image.addEventListener('error', function () {
-            image.hidden = true;
-            message.textContent = 'Gambar tidak dapat ditampilkan. Coba unduh bukti.';
-            message.hidden = false;
-        });
-        function clearPreview() {
-            if (request) request.abort();
-            request = null;
-            if (renderTask) renderTask.cancel();
-            renderTask = null;
-            if (pdfDocument) pdfDocument.destroy();
-            pdfDocument = null;
-            image.hidden = true;
-            image.removeAttribute('src');
-            documentPreview.hidden = true;
-            canvas.width = canvas.height = 0;
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
-            objectUrl = null;
-        }
-        function renderPage(number, currentRequest) {
-            previous.disabled = next.disabled = true;
-            pdfDocument.getPage(number).then(function (page) {
-                if (request !== currentRequest) return;
-                var base = page.getViewport({ scale: 1 });
-                var scale = Math.min(1.5, 1200 / base.width, 4000 / base.height);
-                var viewport = page.getViewport({ scale: scale });
-                canvas.width = Math.ceil(viewport.width);
-                canvas.height = Math.ceil(viewport.height);
-                renderTask = page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport });
-                return renderTask.promise.then(function () {
-                    if (request !== currentRequest) return;
-                    renderTask = null;
-                    pageNumber = number;
-                    pageLabel.textContent = 'Halaman ' + number + ' dari ' + pdfDocument.numPages;
-                    previous.disabled = number <= 1;
-                    next.disabled = number >= pdfDocument.numPages;
-                    message.hidden = true;
-                    documentPreview.hidden = false;
-                });
-            }).catch(function (error) {
-                if (request !== currentRequest || error.name === 'RenderingCancelledException') return;
-                documentPreview.hidden = true;
-                message.textContent = 'Dokumen tidak dapat ditampilkan. Coba unduh bukti.';
-                message.hidden = false;
-            });
-        }
-        previous.addEventListener('click', function () { if (pdfDocument && pageNumber > 1) renderPage(pageNumber - 1, request); });
-        next.addEventListener('click', function () { if (pdfDocument && pageNumber < pdfDocument.numPages) renderPage(pageNumber + 1, request); });
+        var preview = createExpensePreview(modal.find('.cm-attachment-preview')[0]);
         modal.on('show.bs.modal', function (event) {
             var link = event.relatedTarget;
-            clearPreview();
             modal.find('.cm-preview-description').text(link.getAttribute('data-description'));
             modal.find('.cm-preview-download').attr('href', link.getAttribute('data-download-url'));
-            message.textContent = 'Memuat pratinjau...';
-            message.hidden = false;
-            request = new AbortController();
-            var currentRequest = request;
-            fetch(link.getAttribute('data-preview-url'), { credentials: 'same-origin', signal: currentRequest.signal })
-                .then(function (response) {
-                    var type = (response.headers.get('content-type') || '').split(';')[0].trim();
-                    if (!response.ok || ['image/jpeg', 'image/png', 'application/pdf'].indexOf(type) === -1) {
-                        throw new Error('Pratinjau tidak tersedia.');
-                    }
-                    return response.blob().then(function (blob) { return { blob: blob, type: type }; });
-                })
-                .then(function (result) {
-                    if (request !== currentRequest) return;
-                    if (result.type === 'application/pdf') {
-                        return Promise.all([
-                            import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs'),
-                            result.blob.arrayBuffer()
-                        ]).then(function (values) {
-                            if (request !== currentRequest) return;
-                            var pdfjs = values[0];
-                            pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
-                            return pdfjs.getDocument({ data: values[1], isEvalSupported: false }).promise.then(function (document) {
-                                if (request !== currentRequest) { document.destroy(); return; }
-                                pdfDocument = document;
-                                renderPage(1, currentRequest);
-                            });
-                        });
-                    } else {
-                        objectUrl = URL.createObjectURL(result.blob);
-                        message.hidden = true;
-                        image.src = objectUrl;
-                        image.hidden = false;
-                    }
-                })
-                .catch(function (error) {
-                    if (error.name === 'AbortError' || request !== currentRequest) return;
-                    message.textContent = 'Pratinjau gagal dimuat. Coba unduh bukti atau ulangi kembali.';
-                });
+            preview.load(link.getAttribute('data-preview-url'));
         });
-        modal.on('hidden.bs.modal', clearPreview);
+        modal.on('hidden.bs.modal', preview.clear);
     });
     </script>
 </div>

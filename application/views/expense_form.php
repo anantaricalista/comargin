@@ -16,7 +16,9 @@
             <label>Bukti saat ini</label>
             <?php if ($expense['media_id']): ?>
                 <p class="help-block">Lampiran sudah tersedia. Pratinjau ditampilkan di bawah.</p>
-                <iframe class="cm-expense-current-preview" src="<?= site_url('projects/attachment/expense/'.$expense['id'].'/preview') ?>" title="Pratinjau bukti beban saat ini" sandbox="allow-scripts allow-same-origin allow-downloads"></iframe>
+                <div id="current-expense-preview" data-preview-url="<?= site_url('projects/attachment/expense/'.$expense['id'].'/preview') ?>">
+                    <?php $this->load->view('expense_preview'); ?>
+                </div>
                 <p class="help-block">Jika pratinjau tidak tampil, <a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">unduh bukti saat ini</a>.</p>
             <?php else: ?>
                 <p class="help-block">Belum ada lampiran.</p>
@@ -33,7 +35,14 @@
         </div>
     <?= form_close() ?>
 </div>
+<?php if ($expense['media_id']): ?>
+<script src="<?= base_url('assets/js/expense-preview.js') ?>"></script>
+<?php endif; ?>
 <script>
+<?php if ($expense['media_id']): ?>
+var currentPreview = document.getElementById('current-expense-preview');
+createExpensePreview(currentPreview).load(currentPreview.getAttribute('data-preview-url'));
+<?php endif; ?>
 document.getElementById('expense-attachment').addEventListener('change', function () {
     this.setCustomValidity(this.files.length && this.files[0].size > 2 * 1024 * 1024 ? 'Ukuran maksimum 2 MB.' : '');
 });

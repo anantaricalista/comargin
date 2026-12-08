@@ -134,7 +134,7 @@ body {
 .cm-filter-actions { padding-top: 20px; }
 .cm-actions { margin-top: 16px; }
 .cm-form-actions { margin-top: 22px; padding-top: 18px; border-top: 1px solid #e8eef4; }
-.cm-narrow-card { max-width: 720px; }
+.cm-narrow-card { width: 100%; }
 .cm-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
 .cm-form-grid .form-group, .stage-row .form-group { min-width: 0; }
 .cm-form-grid label, .stage-row label { width: 100%; }
@@ -206,15 +206,13 @@ body {
 .cm-expense-content { padding: 18px; border-top: 1px solid #dfe8ef; }
 .cm-preview-description { margin: 5px 0 0; color: #718198; overflow-wrap: anywhere; }
 .cm-preview-image { display: block; max-width: 100%; max-height: 65vh; margin: 0 auto; object-fit: contain; }
-.cm-preview-image[hidden], .cm-preview-pdf[hidden], .cm-preview-pdf-help[hidden], .cm-preview-message[hidden] { display: none; }
-.cm-preview-pdf { width: 100%; height: 65vh; border: 1px solid #e1e8f0; border-radius: 6px; }
-.cm-preview-pdf-help { margin: 10px 0 0; color: #718198; font-size: 13px; }
+.cm-preview-image[hidden], .cm-preview-message[hidden] { display: none; }
 .cm-preview-document { max-height: 65vh; overflow: auto; text-align: center; }
 .cm-preview-document[hidden] { display: none; }
 .cm-preview-pages { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; }
 .cm-preview-canvas { max-width: 100%; height: auto; border: 1px solid #e1e8f0; }
-.cm-expense-current-preview { display: block; width: 100%; height: 360px; border: 1px solid #e1e8f0; border-radius: 6px; background: #f8fafc; }
-.cm-pic-picker { max-width: 720px; }
+.cm-attachment-preview { padding: 12px; border: 1px solid #e1e8f0; border-radius: 6px; background: #f8fafc; }
+.cm-pic-picker { width: 100%; }
 .cm-pic-picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: #42536b; font-size: 13px; }
 .cm-pic-picker-heading label { margin: 0; font-weight: 600; }
 .cm-pic-picker-heading > span { color: #718198; font-size: 12px; }
