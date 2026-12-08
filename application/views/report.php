@@ -28,11 +28,11 @@
         <?php endif; ?></p>
         <h3>Tahapan</h3>
         <div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Tahapan</th><th>Bobot</th><th>Status</th><th>Aktual</th><th>Catatan</th><th>Bukti</th></tr></thead><tbody>
-        <?php foreach ($row['stages'] as $stage): ?><tr><td><?= html_escape($stage['name']) ?></td><td><?= html_escape($stage['weight']) ?>%</td><td><?= html_escape($stage['status']) ?></td><td><?= html_escape($stage['actual_date'] ?: '') ?></td><td><?= html_escape($stage['notes'] ?: '') ?></td><td><?php if ($stage['attachment']): ?><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>">Unduh</a><?php endif; ?></td></tr><?php endforeach; ?>
+        <?php foreach ($row['stages'] as $stage): ?><tr><td><?= html_escape($stage['name']) ?></td><td><?= html_escape($stage['weight']) ?>%</td><td><?= html_escape($stage['status']) ?></td><td><?= html_escape($stage['actual_date'] ?: '') ?></td><td><?= html_escape($stage['notes'] ?: '') ?></td><td><?php if ($stage['media_id']): ?><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>">Unduh</a><?php endif; ?></td></tr><?php endforeach; ?>
         </tbody></table></div>
         <h3>Beban</h3>
         <div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Bukti</th></tr></thead><tbody>
-        <?php foreach ($row['expenses'] as $expense): ?><tr><td><?= html_escape($expense['expense_date']) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?php if ($expense['attachment']): ?><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">Unduh</a><?php endif; ?></td></tr><?php endforeach; ?>
+        <?php foreach ($row['expenses'] as $expense): ?><tr><td><?= html_escape($expense['expense_date']) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?php if ($expense['media_id']): ?><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">Unduh</a><?php endif; ?></td></tr><?php endforeach; ?>
         </tbody></table></div>
     </div>
 <?php endforeach; ?>

@@ -46,12 +46,12 @@ class Reports extends MY_Controller
                 foreach ($row['stages'] as $stage) {
                     $this->csv_row($stream, array('Tahapan', $row['name'], $stage['actual_date'], $stage['status'],
                         $stage['name'].' - '.$stage['notes'], $stage['weight'].'%',
-                        $stage['attachment'] ? site_url('projects/attachment/milestone/'.$stage['id']) : ''));
+                        $stage['media_id'] ? site_url('projects/attachment/milestone/'.$stage['id']) : ''));
                 }
                 foreach ($row['expenses'] as $expense) {
                     $this->csv_row($stream, array('Beban', $row['name'], $expense['expense_date'], $expense['category_name'],
                         $expense['description'], $expense['amount'],
-                        $expense['attachment'] ? site_url('projects/attachment/expense/'.$expense['id']) : ''));
+                        $expense['media_id'] ? site_url('projects/attachment/expense/'.$expense['id']) : ''));
                 }
             }
             rewind($stream);

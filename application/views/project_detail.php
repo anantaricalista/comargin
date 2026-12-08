@@ -28,7 +28,7 @@ $cost = money_cents($project['total_expenses']);
     <?php foreach ($stages as $stage): ?>
         <div class="panel panel-default"><div class="panel-body">
             <h3><?= html_escape($stage['name']) ?> <small><?= html_escape($stage['weight']) ?>%</small></h3>
-            <?php if ($stage['attachment']): ?><p><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>">Unduh bukti progres</a></p><?php endif; ?>
+            <?php if ($stage['media_id']): ?><p><a href="<?= site_url('projects/attachment/milestone/'.$stage['id']) ?>">Unduh bukti progres</a></p><?php endif; ?>
             <?= form_open_multipart('projects/stage/'.$project['id'].'/'.$stage['id'], array('class' => 'stage-form')) ?>
                 <div class="cm-form-grid">
                 <div class="form-group"><label>Status <select name="status" class="form-control">
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <table class="table table-striped datatable"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Dicatat oleh</th><th>Bukti</th></tr></thead><tbody>
         <?php foreach ($expenses as $expense): ?><tr>
             <td><?= html_escape($expense['expense_date']) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?= html_escape($expense['author_name']) ?></td>
-            <td><?php if ($expense['attachment']): ?><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">Unduh</a><?php endif; ?></td>
+            <td><?php if ($expense['media_id']): ?><a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">Unduh</a><?php endif; ?></td>
         </tr><?php endforeach; ?>
     </tbody></table>
     </div>

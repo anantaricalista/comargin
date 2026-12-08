@@ -7,6 +7,7 @@ class Projects extends MY_Controller
     {
         parent::__construct();
         $this->load->model('Project_model', 'projects');
+        $this->load->model('Media_model', 'media');
     }
 
     public function index()
@@ -137,32 +138,6 @@ class Projects extends MY_Controller
         $this->render('project_detail', compact('project', 'stages', 'expenses', 'categories', 'pics', 'can_profit'));
     }
 
-    private function upload()
-    {
-        if (empty($_FILES['attachment']['name'])) {
-            return NULL;
-        }
-        if (!isset($_FILES['attachment']['error']) || $_FILES['attachment']['error'] !== UPLOAD_ERR_OK
-            || $_FILES['attachment']['size'] > 2 * 1024 * 1024 || $_FILES['attachment']['size'] < 1) {
-            throw new RuntimeException('Berkas gagal diunggah atau melebihi 2 MB.');
-        }
-        $tmp = $_FILES['attachment']['tmp_name'];
-        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
-        $extensions = array('image/jpeg' => 'jpg', 'image/png' => 'png', 'application/pdf' => 'pdf');
-        if (!isset($extensions[$mime]) || (strpos($mime, 'image/') === 0 && !getimagesize($tmp))) {
-            throw new RuntimeException('Bukti harus berupa gambar JPG/PNG atau PDF.');
-        }
-        $directory = APPPATH.'uploads';
-        if ((!is_dir($directory) && !mkdir($directory, 0700, TRUE)) || !is_writable($directory)) {
-            throw new RuntimeException('Direktori unggahan tidak dapat ditulis.');
-        }
-        $name = bin2hex(random_bytes(24)).'.'.$extensions[$mime];
-        if (!move_uploaded_file($tmp, $directory.'/'.$name)) {
-            throw new RuntimeException('Berkas gagal disimpan.');
-        }
-        return $name;
-    }
-
     public function stage($id, $stage_id)
     {
         $project = $this->project($id);
@@ -186,23 +161,23 @@ class Projects extends MY_Controller
             $error = 'Status, tanggal aktual, atau catatan tidak valid. Tanggal aktual hanya untuk tahapan selesai.';
         } else {
             try {
-                $file = $this->upload();
-                $data = array('status' => $status, 'actual_date' => $date ?: NULL, 'notes' => $notes);
-                if ($file !== NULL) {
-                    $data['attachment'] = $file;
+                if (!$this->db->trans_begin()) {
+                    throw new RuntimeException('Transaksi tidak dapat dimulai.');
                 }
-                if (!$this->db->where('id', $stage_id)->where('project_id', $id)->update('milestones', $data)) {
-                    if ($file) {
-                        unlink(APPPATH.'uploads/'.$file);
-                    }
-                    $error = 'Tahapan gagal disimpan.';
-                } elseif ($file && $stage['attachment']) {
-                    $old = APPPATH.'uploads/'.$stage['attachment'];
-                    if (is_file($old) && !unlink($old)) {
-                        log_message('error', 'Gagal menghapus lampiran lama: '.$stage['attachment']);
-                    }
+                $media_id = $this->media->from_upload('attachment');
+                $data = array('status' => $status, 'actual_date' => $date ?: NULL, 'notes' => $notes);
+                if ($media_id !== NULL) {
+                    $data['media_id'] = $media_id;
+                }
+                if (!$this->db->where('id', $stage_id)->where('project_id', $id)->update('milestones', $data)
+                    || $this->db->trans_status() === FALSE) {
+                    throw new RuntimeException('Tahapan gagal disimpan.');
+                }
+                if (!$this->db->trans_commit()) {
+                    throw new RuntimeException('Tahapan gagal disimpan.');
                 }
             } catch (RuntimeException $e) {
+                $this->db->trans_rollback();
                 $error = $e->getMessage();
             }
         }
@@ -228,18 +203,22 @@ class Projects extends MY_Controller
             $error = 'Tanggal, kategori, keterangan, atau nominal beban tidak valid.';
         } else {
             try {
-                $file = $this->upload();
+                if (!$this->db->trans_begin()) {
+                    throw new RuntimeException('Transaksi tidak dapat dimulai.');
+                }
+                $media_id = $this->media->from_upload('attachment');
                 $saved = $this->db->insert('expenses', array(
                     'project_id' => $id, 'category_id' => $category, 'created_by' => $this->user['id'],
-                    'expense_date' => $date, 'description' => $description, 'amount' => $amount, 'attachment' => $file
+                    'expense_date' => $date, 'description' => $description, 'amount' => $amount, 'media_id' => $media_id
                 ));
-                if (!$saved) {
-                    if ($file) {
-                        unlink(APPPATH.'uploads/'.$file);
-                    }
-                    $error = 'Beban gagal disimpan.';
+                if (!$saved || $this->db->trans_status() === FALSE) {
+                    throw new RuntimeException('Beban gagal disimpan.');
+                }
+                if (!$this->db->trans_commit()) {
+                    throw new RuntimeException('Beban gagal disimpan.');
                 }
             } catch (RuntimeException $e) {
+                $this->db->trans_rollback();
                 $error = $e->getMessage();
             }
         }
@@ -254,16 +233,19 @@ class Projects extends MY_Controller
         }
         $table = $kind === 'milestone' ? 'milestones' : 'expenses';
         $row = $this->db->where('id', $id)->get($table)->row_array();
-        if (!$row || !$row['attachment'] || !preg_match('/^[a-f0-9]{48}\.(?:jpg|png|pdf)$/D', $row['attachment'])) {
+        if (!$row || !$row['media_id']) {
             show_404();
         }
         $this->project($row['project_id']);
-        $file = APPPATH.'uploads/'.$row['attachment'];
-        if (!is_file($file)) {
+        $media = $this->media->find($row['media_id']);
+        if (!$media || !preg_match('/^[a-f0-9]{48}\.(?:jpg|png|pdf)$/D', $media['filename'])) {
+            log_message('error', 'Media tidak ditemukan atau nama tidak valid: '.$row['media_id']);
             show_404();
         }
+        $this->output->parse_exec_vars = FALSE;
         $this->output->set_header('X-Content-Type-Options: nosniff')
-            ->set_header('Content-Disposition: attachment; filename="'.$row['attachment'].'"')
-            ->set_content_type('application/octet-stream')->set_output(file_get_contents($file));
+            ->set_header('Cache-Control: private, no-store')
+            ->set_header('Content-Disposition: attachment; filename="'.$media['filename'].'"')
+            ->set_content_type('application/octet-stream')->set_output($media['content']);
     }
 }

@@ -15,11 +15,26 @@ konfigurasi rewrite ke ``index.php`` perlu disesuaikan.
 Atur URL produksi di ``application/config/config.php`` dan sesuaikan
 ``RewriteBase`` di ``.htaccess`` jika lokasi aplikasi berubah, jalankan dengan
 ``CI_ENV=production``, gunakan HTTPS, dan set ``APP_HTTPS=1`` agar cookie hanya
-dikirim melalui HTTPS. Pastikan direktori ``application/cache`` dan
-``application/uploads`` dapat ditulis oleh server. Direktori ``application``
+dikirim melalui HTTPS. Pastikan direktori ``application/cache`` dapat ditulis
+oleh server. Direktori ``application``
 harus ditolak dari akses web langsung (termasuk pada Nginx); lampiran diakses
 melalui controller setelah pemeriksaan hak akses. Batasi juga akses ke
 ``system``, konfigurasi dan file tersembunyi pada web server.
+
+Lampiran disimpan pada tabel ``media`` di database, maksimal 2 MB per berkas
+(JPG, PNG, PDF), dan hanya dapat diunduh melalui proyek yang diizinkan.
+Lampiran tahapan yang diganti tetap tersimpan di database sebagai arsip,
+meskipun hanya lampiran terbaru ditampilkan pada proyek.
+Pastikan ``upload_max_filesize`` dan ``post_max_size`` PHP cukup besar,
+serta ``max_allowed_packet`` MySQL/MariaDB minimal 8 MB.
+
+Untuk instalasi lama, buat cadangan database dan ``application/uploads``,
+hentikan akses aplikasi, terapkan perubahan skema yang diberikan secara
+terpisah, lalu jalankan ``php index.php media_migrate`` dari direktori aplikasi.
+Perintah ini aman dijalankan ulang dan melaporkan berkas yang gagal; perbaiki
+semua kesalahan lalu jalankan kembali sebelum mengaktifkan aplikasi. Berkas
+lama tidak dihapus otomatis: setelah hasil migrasi dan cadangan diverifikasi,
+bersihkan salinan lama secara manual. Sertakan tabel ``media`` dalam backup.
 
 Owner dapat melihat laba; akses laba untuk admin dapat diaktifkan melalui
 ``application/config/comargin.php``. Progres adalah jumlah bobot tahapan
