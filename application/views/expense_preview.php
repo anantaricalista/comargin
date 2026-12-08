@@ -9,4 +9,5 @@
         </div>
         <canvas class="cm-preview-canvas" role="img" aria-label="Halaman dokumen PDF"></canvas>
     </div>
+    <iframe class="cm-preview-native-pdf" title="Pratinjau dokumen PDF" sandbox="allow-scripts allow-same-origin allow-downloads" hidden></iframe>
 </div>

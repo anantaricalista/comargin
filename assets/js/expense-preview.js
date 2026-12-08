@@ -4,6 +4,7 @@
     window.createExpensePreview = function (container) {
         var image = container.querySelector('.cm-preview-image');
         var documentPreview = container.querySelector('.cm-preview-document');
+        var nativePdf = container.querySelector('.cm-preview-native-pdf');
         var canvas = container.querySelector('.cm-preview-canvas');
         var previous = container.querySelector('.cm-preview-previous');
         var next = container.querySelector('.cm-preview-next');
@@ -21,6 +22,8 @@
             image.hidden = true;
             image.removeAttribute('src');
             documentPreview.hidden = true;
+            nativePdf.hidden = true;
+            nativePdf.removeAttribute('src');
             canvas.width = canvas.height = 0;
             if (objectUrl) URL.revokeObjectURL(objectUrl);
             objectUrl = null;
@@ -28,6 +31,7 @@
 
         function showError(text) {
             documentPreview.hidden = true;
+            nativePdf.hidden = true;
             image.hidden = true;
             message.textContent = text;
             message.hidden = false;
@@ -36,6 +40,18 @@
         image.addEventListener('error', function () {
             showError('Gambar tidak dapat ditampilkan. Coba unduh file.');
         });
+
+        nativePdf.addEventListener('error', function () {
+            showError('Browser tidak dapat menampilkan dokumen ini. Unduh PDF untuk membukanya.');
+        });
+
+        function showNativePdf(blob, currentRequest) {
+            if (request !== currentRequest) return;
+            objectUrl = URL.createObjectURL(blob);
+            message.hidden = true;
+            nativePdf.src = objectUrl;
+            nativePdf.hidden = false;
+        }
 
         function renderPage(number, currentRequest) {
             previous.disabled = next.disabled = true;
@@ -79,8 +95,11 @@
             fetch(url, { credentials: 'same-origin', signal: currentRequest.signal })
                 .then(function (response) {
                     var type = (response.headers.get('content-type') || '').split(';')[0].trim();
-                    if (!response.ok || ['image/jpeg', 'image/png', 'application/pdf'].indexOf(type) === -1) {
-                        throw new Error('Pratinjau tidak tersedia.');
+                    if (!response.ok) {
+                        throw new Error('Server gagal membuat pratinjau (HTTP ' + response.status + ').');
+                    }
+                    if (['image/jpeg', 'image/png', 'application/pdf'].indexOf(type) === -1) {
+                        throw new Error('Server tidak mengirim PDF atau gambar yang didukung.');
                     }
                     return response.blob().then(function (blob) { return { blob: blob, type: type }; });
                 })
@@ -99,6 +118,9 @@
                                 pdfDocument = document;
                                 renderPage(1, currentRequest);
                             });
+                        }).catch(function (error) {
+                            if (request !== currentRequest || error.name === 'AbortError') return;
+                            showNativePdf(result.blob, currentRequest);
                         });
                     }
                     objectUrl = URL.createObjectURL(result.blob);
@@ -108,7 +130,7 @@
                 })
                 .catch(function (error) {
                     if (error.name === 'AbortError' || request !== currentRequest) return;
-                    showError('Pratinjau gagal dimuat. Coba unduh file atau ulangi kembali.');
+                    showError(error.message || 'Koneksi ke server gagal. Periksa jaringan lalu coba kembali.');
                 });
         }
 
