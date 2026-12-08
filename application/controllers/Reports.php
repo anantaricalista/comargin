@@ -1,0 +1,76 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Reports extends MY_Controller
+{
+    public function index($format = '')
+    {
+        $this->require_roles(array('owner', 'admin'));
+        if (!in_array($format, array('', 'csv', 'print'), TRUE)) {
+            show_404();
+        }
+        $this->load->model('Project_model', 'projects');
+        $filters = array(
+            'from' => (string) $this->input->get('from'),
+            'to' => (string) $this->input->get('to'),
+            'project_id' => (string) $this->input->get('project_id')
+        );
+        if (($filters['from'] && !valid_date($filters['from'])) || ($filters['to'] && !valid_date($filters['to']))
+            || ($filters['from'] && $filters['to'] && $filters['from'] > $filters['to'])
+            || ($filters['project_id'] !== '' && (!ctype_digit($filters['project_id']) || (int) $filters['project_id'] < 1))) {
+            show_error('Filter tidak valid.', 400);
+        }
+        $rows = $this->projects->listing($this->user, $filters);
+        $all_projects = $this->projects->listing($this->user);
+        foreach ($rows as &$row) {
+            $row['stages'] = $this->projects->milestones($row['id']);
+            $row['expenses'] = $this->projects->expenses($row['id']);
+        }
+        unset($row);
+        $can_profit = $this->can_profit();
+        if ($format === 'csv') {
+            $this->output->set_content_type('text/csv', 'utf-8')
+                ->set_header('Content-Disposition: attachment; filename="laporan-comargin.csv"');
+            $stream = fopen('php://temp', 'w+');
+            fwrite($stream, "\xEF\xBB\xBF");
+            $this->csv_row($stream, array('Jenis', 'Proyek', 'Tanggal', 'Kategori/Status', 'Keterangan', 'Nominal/Bobot', 'Lampiran'));
+            foreach ($rows as $row) {
+                $this->csv_row($stream, array('Proyek', $row['name'], $row['start_date'], $row['status'],
+                    $row['client_name'], 'Deal: '.$row['deal_amount'], ''));
+                if ($can_profit) {
+                    $deal = money_cents($row['deal_amount']);
+                    $cost = money_cents($row['total_expenses']);
+                    $this->csv_row($stream, array('Laba kotor', $row['name'], '', '', 'Margin: '.($deal ? number_format(($deal - $cost) / $deal * 100, 2, '.', '').'%' : 'Tidak tersedia'),
+                        rupiah_cents($deal - $cost), ''));
+                }
+                foreach ($row['stages'] as $stage) {
+                    $this->csv_row($stream, array('Tahapan', $row['name'], $stage['actual_date'], $stage['status'],
+                        $stage['name'].' - '.$stage['notes'], $stage['weight'].'%',
+                        $stage['attachment'] ? site_url('projects/attachment/milestone/'.$stage['id']) : ''));
+                }
+                foreach ($row['expenses'] as $expense) {
+                    $this->csv_row($stream, array('Beban', $row['name'], $expense['expense_date'], $expense['category_name'],
+                        $expense['description'], $expense['amount'],
+                        $expense['attachment'] ? site_url('projects/attachment/expense/'.$expense['id']) : ''));
+                }
+            }
+            rewind($stream);
+            $this->output->set_output(stream_get_contents($stream));
+            fclose($stream);
+            return;
+        }
+        $print = $format === 'print';
+        $this->render('comargin/report', compact('rows', 'all_projects', 'filters', 'can_profit', 'print'));
+    }
+
+    private function csv_row($stream, $values)
+    {
+        foreach ($values as &$value) {
+            $value = (string) $value;
+            if (preg_match('/^[\s]*[=+\-@\t\r]/u', $value)) {
+                $value = "'".$value;
+            }
+        }
+        fputcsv($stream, $values);
+    }
+}

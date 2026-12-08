@@ -1,3 +1,27 @@
+#########
+Co-Margin
+#########
+
+Co-Margin menggunakan PHP 8.2 atau lebih baru dengan ekstensi mysqli, mbstring,
+fileinfo dan session, serta MySQL/MariaDB dengan InnoDB. Edit hostname,
+username, password dan database langsung di ``application/config/database.php``.
+Skema dan akun awal diimpor secara terpisah; tidak ada berkas SQL di repositori.
+Gunakan hash yang dihasilkan oleh ``password_hash`` untuk password akun awal.
+
+Atur URL produksi di ``application/config/config.php``, jalankan dengan
+``CI_ENV=production``, gunakan HTTPS, dan set ``APP_HTTPS=1`` agar cookie hanya
+dikirim melalui HTTPS. Pastikan direktori ``application/cache`` dan
+``application/uploads`` dapat ditulis oleh server. Direktori ``application``
+harus ditolak dari akses web langsung (termasuk pada Nginx); lampiran diakses
+melalui controller setelah pemeriksaan hak akses. Batasi juga akses ke
+``system``, konfigurasi dan file tersembunyi pada web server.
+
+Owner dapat melihat laba; akses laba untuk admin dapat diaktifkan melalui
+``application/config/comargin.php``. Progres adalah jumlah bobot tahapan
+berstatus selesai; bobot proyek harus tepat 100%. Margin tidak tersedia jika
+nominal deal nol. Filter periode dashboard dan laporan menggunakan tanggal
+mulai proyek. Laporan cetak dapat disimpan sebagai PDF melalui browser.
+
 ###################
 What is CodeIgniter
 ###################
@@ -29,11 +53,7 @@ guide change log <https://github.com/bcit-ci/CodeIgniter/blob/develop/user_guide
 Server Requirements
 *******************
 
-PHP version 5.6 or newer is recommended.
-
-It should work on 5.3.7 as well, but we strongly advise you NOT to run
-such old versions of PHP, because of potential security and performance
-issues, as well as missing features.
+Co-Margin requires PHP 8.2 or newer and the extensions listed above.
 
 ************
 Installation
