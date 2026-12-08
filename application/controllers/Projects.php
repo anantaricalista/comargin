@@ -206,7 +206,7 @@ class Projects extends MY_Controller
                 if (!$this->db->trans_begin()) {
                     throw new RuntimeException('Transaksi tidak dapat dimulai.');
                 }
-                $media_id = $this->media->from_upload('attachment');
+                $media_id = $this->media->from_upload('attachment', TRUE);
                 $saved = $this->db->insert('expenses', array(
                     'project_id' => $id, 'category_id' => $category, 'created_by' => $this->user['id'],
                     'expense_date' => $date, 'description' => $description, 'amount' => $amount, 'media_id' => $media_id
@@ -255,7 +255,7 @@ class Projects extends MY_Controller
                     if (!$this->db->trans_begin()) {
                         throw new RuntimeException('Transaksi tidak dapat dimulai.');
                     }
-                    $media_id = $this->media->from_upload('attachment');
+                    $media_id = $this->media->from_upload('attachment', TRUE);
                     $data = array(
                         'expense_date' => $expense['expense_date'],
                         'category_id' => $expense['category_id'],

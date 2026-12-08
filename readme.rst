@@ -24,8 +24,10 @@ harus ditolak dari akses web langsung (termasuk pada Nginx); lampiran diakses
 melalui controller setelah pemeriksaan hak akses. Batasi juga akses ke
 ``system``, konfigurasi dan file tersembunyi pada web server.
 
-Lampiran disimpan pada tabel ``media`` di database, maksimal 2 MB per berkas
-(JPG, PNG, PDF), dan hanya dapat diunduh melalui proyek yang diizinkan.
+Lampiran disimpan pada tabel ``media`` di database, maksimal 2 MB per berkas,
+dan hanya dapat diunduh melalui proyek yang diizinkan. Bukti beban baru hanya
+menerima JPG/PNG; bukti tahapan menerima JPG/PNG/PDF. Bukti beban PDF yang
+sudah tersimpan tetap dapat dilihat dan diunduh.
 Lampiran tahapan yang diganti tetap tersimpan di database sebagai arsip,
 meskipun hanya lampiran terbaru ditampilkan pada proyek.
 Pastikan ``upload_max_filesize`` dan ``post_max_size`` PHP cukup besar,

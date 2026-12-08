@@ -89,7 +89,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     document.querySelectorAll('input[type=file]').forEach(function (input) {
         input.addEventListener('change', function () {
-            input.setCustomValidity(input.files.length && input.files[0].size > 2 * 1024 * 1024 ? 'Ukuran maksimum 2 MB.' : '');
+            var file = input.files[0];
+            var error = file && file.size > 2 * 1024 * 1024 ? 'Ukuran maksimum 2 MB.' : '';
+            if (!error && file && input.hasAttribute('data-expense-image') && !/\.(jpe?g|png)$/i.test(file.name)) {
+                error = 'Bukti beban harus berupa gambar JPG atau PNG.';
+            }
+            input.setCustomValidity(error);
         });
     });
 });
@@ -105,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="form-group"><label>Kategori <select name="category_id" class="form-control" required><option value="">Pilih kategori</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"><?= html_escape($category['name']) ?></option><?php endforeach; ?></select></label></div>
         <div class="form-group"><label>Keterangan <input name="description" class="form-control" maxlength="255" required></label></div>
         <div class="form-group"><label>Nominal (Rp) <input name="amount" type="number" min="1" max="9999999999999" step="1" class="form-control" data-money-field data-money-whole="1" aria-describedby="expense-format" required></label><span id="expense-format" class="help-block">Masukkan rupiah bulat, misalnya 1.000.000.</span></div>
-        <div class="form-group"><label>Bukti (JPG, PNG, PDF; maks. 2 MB) <input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf"></label></div>
+        <div class="form-group"><label>Bukti (JPG, PNG; maks. 2 MB) <input type="file" name="attachment" accept=".jpg,.jpeg,.png" data-expense-image></label></div>
         </div>
         <button class="btn btn-primary">Simpan beban</button>
     <?= form_close() ?>

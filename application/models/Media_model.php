@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Media_model extends CI_Model
 {
-    public function from_upload($field)
+    public function from_upload($field, $images_only = FALSE)
     {
         if (!isset($_FILES[$field])) {
             return NULL;
@@ -17,10 +17,10 @@ class Media_model extends CI_Model
             || $upload['size'] > 2 * 1024 * 1024 || !is_uploaded_file($upload['tmp_name'])) {
             throw new RuntimeException('Berkas gagal diunggah atau melebihi 2 MB.');
         }
-        return $this->store_file($upload['tmp_name']);
+        return $this->store_file($upload['tmp_name'], $images_only);
     }
 
-    public function store_file($path)
+    public function store_file($path, $images_only = FALSE)
     {
         if (!is_file($path) || !is_readable($path)) {
             throw new RuntimeException('Berkas tidak ditemukan atau tidak dapat dibaca.');
@@ -31,8 +31,11 @@ class Media_model extends CI_Model
         }
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
         $extensions = array('image/jpeg' => 'jpg', 'image/png' => 'png', 'application/pdf' => 'pdf');
-        if (!isset($extensions[$mime]) || (strpos($mime, 'image/') === 0 && !getimagesize($path))) {
-            throw new RuntimeException('Bukti harus berupa gambar JPG/PNG atau PDF.');
+        if (!isset($extensions[$mime]) || ($images_only && $mime === 'application/pdf')
+            || (strpos($mime, 'image/') === 0 && !getimagesize($path))) {
+            throw new RuntimeException($images_only
+                ? 'Bukti beban harus berupa gambar JPG atau PNG.'
+                : 'Bukti harus berupa gambar JPG/PNG atau PDF.');
         }
         $data = file_get_contents($path);
         if ($data === FALSE || strlen($data) !== $size) {

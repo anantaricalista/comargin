@@ -25,8 +25,8 @@
             <?php endif; ?>
         </div>
         <div class="form-group">
-            <label for="expense-attachment">Bukti baru (JPG, PNG, PDF; maks. 2 MB)</label>
-            <input id="expense-attachment" type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf">
+            <label for="expense-attachment">Bukti baru (JPG, PNG; maks. 2 MB)</label>
+            <input id="expense-attachment" type="file" name="attachment" accept=".jpg,.jpeg,.png">
             <p class="help-block"><?= $expense['media_id'] ? 'Kosongkan untuk mempertahankan bukti saat ini. File baru akan menggantikannya.' : 'Opsional: pilih file untuk menambahkan bukti.' ?></p>
         </div>
         <div class="cm-actions cm-form-actions">
@@ -44,6 +44,11 @@ var currentPreview = document.getElementById('current-expense-preview');
 createExpensePreview(currentPreview).load(currentPreview.getAttribute('data-preview-url'));
 <?php endif; ?>
 document.getElementById('expense-attachment').addEventListener('change', function () {
-    this.setCustomValidity(this.files.length && this.files[0].size > 2 * 1024 * 1024 ? 'Ukuran maksimum 2 MB.' : '');
+    var file = this.files[0];
+    var error = file && file.size > 2 * 1024 * 1024 ? 'Ukuran maksimum 2 MB.' : '';
+    if (!error && file && !/\.(jpe?g|png)$/i.test(file.name)) {
+        error = 'Bukti beban harus berupa gambar JPG atau PNG.';
+    }
+    this.setCustomValidity(error);
 });
 </script>
