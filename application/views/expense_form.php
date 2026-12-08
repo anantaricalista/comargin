@@ -13,6 +13,16 @@
             <div class="form-group"><label>Nominal (Rp) <input name="amount" type="number" min="0.01" max="9999999999999.99" step="0.01" class="form-control" value="<?= html_escape($expense['amount']) ?>" required></label></div>
         </div>
         <div class="form-group">
+            <label>Bukti saat ini</label>
+            <?php if ($expense['media_id']): ?>
+                <p class="help-block">Lampiran sudah tersedia. Pratinjau ditampilkan di bawah.</p>
+                <iframe class="cm-expense-current-preview" src="<?= site_url('projects/attachment/expense/'.$expense['id'].'/preview') ?>" title="Pratinjau bukti beban saat ini" sandbox="allow-scripts allow-same-origin allow-downloads"></iframe>
+                <p class="help-block">Jika pratinjau tidak tampil, <a href="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>">unduh bukti saat ini</a>.</p>
+            <?php else: ?>
+                <p class="help-block">Belum ada lampiran.</p>
+            <?php endif; ?>
+        </div>
+        <div class="form-group">
             <label for="expense-attachment">Bukti baru (JPG, PNG, PDF; maks. 2 MB)</label>
             <input id="expense-attachment" type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf">
             <p class="help-block"><?= $expense['media_id'] ? 'Kosongkan untuk mempertahankan bukti saat ini. File baru akan menggantikannya.' : 'Opsional: pilih file untuk menambahkan bukti.' ?></p>
