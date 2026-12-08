@@ -33,7 +33,7 @@ class Reports extends MY_Controller
                 ->set_header('Content-Disposition: attachment; filename="laporan-comargin.csv"');
             $stream = fopen('php://temp', 'w+');
             fwrite($stream, "\xEF\xBB\xBF");
-            $this->csv_row($stream, array('Jenis', 'Proyek', 'Tanggal', 'Kategori/Status', 'Keterangan', 'Nominal/Bobot', 'Lampiran'));
+            $this->csv_row($stream, array('Jenis', 'Proyek', 'Tanggal', 'Kategori/Status', 'Keterangan', 'Nominal/Bobot', 'Lampiran', 'Dicatat oleh', 'Diubah terakhir oleh', 'Waktu perubahan (UTC)'));
             foreach ($rows as $row) {
                 $this->csv_row($stream, array('Proyek', $row['name'], $row['start_date'], $row['status'],
                     $row['client_name'], 'Deal: '.$row['deal_amount'], ''));
@@ -51,7 +51,10 @@ class Reports extends MY_Controller
                 foreach ($row['expenses'] as $expense) {
                     $this->csv_row($stream, array('Beban', $row['name'], $expense['expense_date'], $expense['category_name'],
                         $expense['description'], $expense['amount'],
-                        $expense['media_id'] ? site_url('projects/attachment/expense/'.$expense['id']) : ''));
+                        $expense['media_id'] ? site_url('projects/attachment/expense/'.$expense['id']) : '',
+                        $expense['author_name'].' (@'.$expense['author_username'].')',
+                        $expense['updated_by'] ? $expense['editor_name'].' (@'.$expense['editor_username'].')' : '',
+                        $expense['updated_at'] ?: ''));
                 }
             }
             rewind($stream);
@@ -65,6 +68,7 @@ class Reports extends MY_Controller
 
     private function csv_row($stream, $values)
     {
+        $values = array_pad($values, 10, '');
         foreach ($values as &$value) {
             $value = (string) $value;
             if (preg_match('/^[\s]*[=+\-@\t\r]/u', $value)) {

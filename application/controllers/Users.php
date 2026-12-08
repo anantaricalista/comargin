@@ -102,7 +102,8 @@ class Users extends MY_Controller
         $employee = $this->employee($id);
         $assigned = $this->db->where('user_id', $employee['id'])->count_all_results('project_pics');
         $expenses = $this->db->where('created_by', $employee['id'])->count_all_results('expenses');
-        if ($assigned || $expenses) {
+        $edited_expenses = $this->db->where('updated_by', $employee['id'])->count_all_results('expenses');
+        if ($assigned || $expenses || $edited_expenses) {
             $this->session->set_flashdata('error', 'Pegawai tidak dapat dihapus karena masih terhubung dengan proyek atau riwayat beban.');
         } elseif ($this->db->where('id', $employee['id'])->where('role', 'pegawai')->delete('users')) {
             $this->session->set_flashdata('success', 'Pegawai berhasil dihapus.');

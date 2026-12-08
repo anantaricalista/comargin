@@ -55,9 +55,11 @@ class Project_model extends CI_Model
 
     public function expenses($id)
     {
-        return $this->db->select('expenses.*, expense_categories.name AS category_name, users.name AS author_name')
+        return $this->db->select('expenses.*, expense_categories.name AS category_name, author.name AS author_name, author.username AS author_username, editor.name AS editor_name, editor.username AS editor_username')
             ->from('expenses')->join('expense_categories', 'expense_categories.id = expenses.category_id')
-            ->join('users', 'users.id = expenses.created_by')->where('expenses.project_id', $id)
+            ->join('users AS author', 'author.id = expenses.created_by')
+            ->join('users AS editor', 'editor.id = expenses.updated_by', 'left')
+            ->where('expenses.project_id', $id)
             ->order_by('expenses.expense_date', 'DESC')->order_by('expenses.id', 'DESC')->get()->result_array();
     }
 

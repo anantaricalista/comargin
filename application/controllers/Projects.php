@@ -260,12 +260,14 @@ class Projects extends MY_Controller
                         'expense_date' => $expense['expense_date'],
                         'category_id' => $expense['category_id'],
                         'description' => $expense['description'],
-                        'amount' => $expense['amount']
+                        'amount' => $expense['amount'],
+                        'updated_by' => $this->user['id']
                     );
                     if ($media_id !== NULL) {
                         $data['media_id'] = $media_id;
                     }
-                    if (!$this->db->where('id', $expense_id)->where('project_id', $id)->update('expenses', $data)
+                    if (!$this->db->set('updated_at', 'UTC_TIMESTAMP()', FALSE)
+                        ->where('id', $expense_id)->where('project_id', $id)->update('expenses', $data)
                         || $this->db->trans_status() === FALSE) {
                         throw new RuntimeException('Beban gagal diperbarui.');
                     }

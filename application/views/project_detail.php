@@ -113,9 +113,10 @@ document.addEventListener('DOMContentLoaded', function () {
     </details>
     <div class="cm-section-heading"><h2>Riwayat beban</h2><p><?= count($expenses) ?> transaksi tercatat.</p></div>
     <div class="table-responsive">
-    <table class="table table-striped datatable"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Dicatat oleh</th><th>Bukti</th><?php if ($current_user['role'] !== 'pegawai'): ?><th>Aksi</th><?php endif; ?></tr></thead><tbody>
+    <table class="table table-striped datatable"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Dicatat oleh</th><th>Perubahan terakhir</th><th>Bukti</th><?php if ($current_user['role'] !== 'pegawai'): ?><th>Aksi</th><?php endif; ?></tr></thead><tbody>
         <?php foreach ($expenses as $expense): ?><tr>
-            <td><?= html_escape($expense['expense_date']) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?= html_escape($expense['author_name']) ?></td>
+            <td><?= html_escape($expense['expense_date']) ?></td><td><?= html_escape($expense['category_name']) ?></td><td><?= html_escape($expense['description']) ?></td><td><?= rupiah($expense['amount']) ?></td><td><?= html_escape($expense['author_name']) ?><br><small>@<?= html_escape($expense['author_username']) ?></small></td>
+            <td><?php if ($expense['updated_by']): ?><?= html_escape($expense['editor_name']) ?><br><small>@<?= html_escape($expense['editor_username']) ?> &middot; <?= html_escape($expense['updated_at']) ?> UTC</small><?php else: ?>Belum tercatat<?php endif; ?></td>
             <td><?php if ($expense['media_id']): ?><button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#expense-preview-modal" data-preview-url="<?= site_url('projects/attachment/expense/'.$expense['id'].'/preview') ?>" data-download-url="<?= site_url('projects/attachment/expense/'.$expense['id']) ?>" data-description="<?= html_escape($expense['description']) ?>" aria-label="Lihat bukti: <?= html_escape($expense['description']) ?>"><span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span> Lihat</button><?php else: ?>–<?php endif; ?></td>
             <?php if ($current_user['role'] !== 'pegawai'): ?><td><a class="btn btn-default btn-sm" href="<?= site_url('projects/edit_expense/'.$project['id'].'/'.$expense['id']) ?>">Edit</a></td><?php endif; ?>
         </tr><?php endforeach; ?>

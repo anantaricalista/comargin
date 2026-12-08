@@ -37,6 +37,11 @@ nominal deal nol. Filter periode dashboard dan laporan menggunakan tanggal
 mulai proyek. Laporan cetak dapat disimpan sebagai PDF melalui browser.
 Data pegawai dikelola oleh owner dan admin. Pegawai yang masih menjadi PIC
 atau memiliki riwayat beban tidak dapat dihapus agar data proyek tetap utuh.
+Setiap penyimpanan edit beban mencatat akun dan waktu perubahan terakhir (UTC),
+sementara pencatat awal tetap tersimpan. Perubahan sebelum fitur ini tidak dapat
+direkonstruksi. Fitur ini bukan riwayat lengkap perubahan dan tidak dengan
+sendirinya mencegah kecurangan. Kolom ``expenses.updated_by`` dan
+``expenses.updated_at`` harus ditambahkan ke database sebelum versi ini dipakai.
 Tampilan mengadaptasi aset layout, tombol, dan master dari proyek Co-Balance
 (``anantaricalista/cobalance``, lisensi MIT).
 
