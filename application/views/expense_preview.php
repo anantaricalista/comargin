@@ -1,6 +1,6 @@
 <div class="cm-attachment-preview">
     <p class="cm-preview-message" role="status">Memuat pratinjau...</p>
-    <img class="cm-preview-image" alt="Bukti beban" hidden>
+    <img class="cm-preview-image" alt="Pratinjau lampiran" hidden>
     <div class="cm-preview-document" hidden>
         <div class="cm-preview-pages">
             <button type="button" class="btn btn-default btn-sm cm-preview-previous">Sebelumnya</button>

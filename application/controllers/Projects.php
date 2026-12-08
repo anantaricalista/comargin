@@ -296,7 +296,7 @@ class Projects extends MY_Controller
     public function attachment($kind, $id, $mode = 'download')
     {
         if (!in_array($kind, array('milestone', 'expense'), TRUE) || !ctype_digit((string) $id)
-            || !in_array($mode, array('download', 'preview'), TRUE) || ($mode === 'preview' && $kind !== 'expense')) {
+            || !in_array($mode, array('download', 'preview'), TRUE)) {
             show_404();
         }
         $table = $kind === 'milestone' ? 'milestones' : 'expenses';
