@@ -71,6 +71,13 @@ class Media_model extends CI_Model
             log_message('error', 'Konten media gambar tidak valid: '.$id);
             return NULL;
         }
+        // TCPDF butuh GD/Imagick untuk PNG transparan; tanpa itu lampiran cukup berupa tautan.
+        if ($media['mime_type'] === 'image/png' && !extension_loaded('gd') && !extension_loaded('imagick')) {
+            $colorType = ord(substr($media['content'], 25, 1));
+            if ($colorType === 4 || $colorType === 6 || strpos($media['content'], 'tRNS') !== FALSE) {
+                return NULL;
+            }
+        }
         return 'data:'.$media['mime_type'].';base64,'.base64_encode($media['content']);
     }
 }
