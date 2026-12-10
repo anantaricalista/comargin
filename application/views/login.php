@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Masuk - Co-Margin</title>
+    <title>Masuk - Co-Sentra</title>
     <link rel="icon" href="<?= base_url('assets/img/favicon-32.png') ?>">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= base_url('assets/css/comargin.css') ?>">
@@ -12,7 +12,7 @@
 <main class="cm-login">
     <div class="cm-login-brand">
         <span class="cm-login-mark"><img src="<?= base_url('assets/img/cobalance-logo.png') ?>" alt=""></span>
-        <span>Co-Margin<small>Monitoring proyek</small></span>
+        <span>Co-Sentra<small>Monitoring proyek</small></span>
     </div>
     <h1>Selamat datang</h1>
     <p class="cm-login-intro">Masuk untuk memantau proyek dan aktivitas Anda.</p>

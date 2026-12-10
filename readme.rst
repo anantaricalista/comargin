@@ -1,8 +1,8 @@
 #########
-Co-Margin
+Co-Sentra
 #########
 
-Co-Margin menggunakan PHP 8.2 atau lebih baru dengan ekstensi mysqli, mbstring,
+Co-Sentra menggunakan PHP 8.2 atau lebih baru dengan ekstensi mysqli, mbstring,
 fileinfo, curl dan session, serta MySQL/MariaDB dengan InnoDB. Edit hostname,
 username, password dan database langsung di ``application/config/database.php``.
 TCPDF 6.7.5 disertakan di ``application/third_party/tcpdf`` untuk ekspor PDF;
@@ -96,7 +96,7 @@ guide change log <https://github.com/bcit-ci/CodeIgniter/blob/develop/user_guide
 Server Requirements
 *******************
 
-Co-Margin requires PHP 8.2 or newer and the extensions listed above.
+Co-Sentra requires PHP 8.2 or newer and the extensions listed above.
 
 ************
 Installation

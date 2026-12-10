@@ -1,5 +1,5 @@
 </main>
-<footer class="cb-footer">Co-Margin <span>&middot; Monitoring proyek dan laba kotor</span></footer>
+<footer class="cb-footer">Co-Sentra <span>&middot; Monitoring proyek dan laba kotor</span></footer>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <script src="<?= base_url('assets/vendor/select2/js/select2.min.js') ?>"></script>
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>

@@ -13,8 +13,8 @@ class Pdf
         require_once $tcpdf;
 
         $pdf = new TCPDF('L', 'mm', 'A4', TRUE, 'UTF-8', FALSE);
-        $pdf->SetCreator('Co-Margin');
-        $pdf->SetTitle('Laporan proyek Co-Margin');
+        $pdf->SetCreator('Co-Sentra');
+        $pdf->SetTitle('Laporan proyek Co-Sentra');
         $pdf->setPrintHeader(FALSE);
         $pdf->setPrintFooter(TRUE);
         $pdf->setFooterFont(array('dejavusans', '', 8));
@@ -50,6 +50,6 @@ class Pdf
             $pdf->SetTextColor(0, 0, 0);
             $pdf->SetFont('dejavusans', '', 8);
         }
-        return $pdf->Output('laporan-comargin.pdf', 'S');
+        return $pdf->Output('laporan-co-sentra.pdf', 'S');
     }
 }

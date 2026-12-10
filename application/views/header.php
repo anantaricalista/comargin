@@ -9,7 +9,7 @@ $new_project = $controller === 'projects' && $method === 'edit' && !$this->uri->
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Co-Margin</title>
+    <title>Co-Sentra</title>
     <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('assets/img/favicon-32.png') ?>">
     <link rel="apple-touch-icon" href="<?= base_url('assets/img/apple-touch-icon.png') ?>">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
@@ -26,7 +26,7 @@ $new_project = $controller === 'projects' && $method === 'edit' && !$this->uri->
     <button type="button" class="cb-menu-toggle" aria-label="Buka menu navigasi" aria-controls="cb-sidebar" aria-expanded="false">
         <span class="glyphicon glyphicon-menu-hamburger" aria-hidden="true"></span>
     </button>
-    <div class="cb-topbar-title">Ruang Kerja <strong>Co-Margin</strong></div>
+    <div class="cb-topbar-title">Ruang Kerja <strong>Co-Sentra</strong></div>
     <div class="cb-topbar-company cm-topbar-user">
         <span class="cm-user-icon glyphicon glyphicon-user" aria-hidden="true"></span>
         <span><strong><?= html_escape($current_user['name']) ?></strong><small><?= html_escape(ucfirst($current_user['role'])) ?></small></span>
@@ -41,7 +41,7 @@ $new_project = $controller === 'projects' && $method === 'edit' && !$this->uri->
     <div class="navbar-header">
     <a class="navbar-brand" href="<?= site_url('dashboard') ?>">
         <span class="cb-brand-icon"><img src="<?= base_url('assets/img/cobalance-logo.png') ?>" alt=""></span>
-        <span>Co-Margin<small>Monitoring proyek</small></span>
+        <span>Co-Sentra<small>Monitoring proyek</small></span>
     </a>
     </div>
     <div id="navbar-menu">

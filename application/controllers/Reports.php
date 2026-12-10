@@ -29,7 +29,7 @@ class Reports extends MY_Controller
         $can_profit = $this->can_profit();
         if ($format === 'csv') {
             $this->output->set_content_type('text/csv', 'utf-8')
-                ->set_header('Content-Disposition: attachment; filename="laporan-comargin.csv"');
+                ->set_header('Content-Disposition: attachment; filename="laporan-co-sentra.csv"');
             $stream = fopen('php://temp', 'w+');
             fwrite($stream, "\xEF\xBB\xBF");
             $this->csv_row($stream, array('Jenis', 'Proyek', 'Tanggal', 'Kategori/Status', 'Keterangan', 'Nominal/Bobot', 'Lampiran', 'Dicatat oleh', 'Diubah terakhir oleh', 'Waktu perubahan (UTC)'));
@@ -123,7 +123,7 @@ class Reports extends MY_Controller
             $content = $this->pdf->render($sections);
             $this->output->parse_exec_vars = FALSE;
             $this->output->set_content_type('application/pdf')
-                ->set_header('Content-Disposition: attachment; filename="laporan-comargin.pdf"')
+                ->set_header('Content-Disposition: attachment; filename="laporan-co-sentra.pdf"')
                 ->set_header('Cache-Control: private, no-store')
                 ->set_header('X-Content-Type-Options: nosniff')
                 ->set_output($content);

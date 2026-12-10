@@ -7,7 +7,7 @@ foreach ($rows as $row) {
 }
 ?>
 <table cellpadding="8" bgcolor="#eaf4f5"><tr><td>
-    <span style="font-size:18pt;color:#183153;"><b>Co-Margin</b></span><br>
+    <span style="font-size:18pt;color:#183153;"><b>Co-Sentra</b></span><br>
     <span style="font-size:12pt;color:#28666c;"><b>Rekap laporan monitoring proyek</b></span><br>
     <span style="color:#52647a;">Periode tanggal mulai:
     <?= html_escape($filters['from'] ? tanggal_indonesia($filters['from']) : 'Semua') ?> &ndash;
