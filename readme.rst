@@ -12,7 +12,7 @@ Skema dan akun awal diimpor secara terpisah; tidak ada berkas SQL di repositori.
 Gunakan hash yang dihasilkan oleh ``password_hash`` untuk password akun awal.
 Database lokal menggunakan nama ``cosentra``. Untuk instalasi yang sudah ada,
 cadangkan dan ekspor database lama, lalu impor ke database ``cosentra``.
-URL lokal dikonfigurasi sebagai ``http://localhost/co-sentra/``; sesuaikan
+URL lokal dikonfigurasi sebagai ``http://localhost/cosentra/``; sesuaikan
 nama direktori instalasi atau alias Apache dengan URL tersebut. Pada Apache,
 aktifkan ``mod_rewrite`` dan izinkan ``AllowOverride All`` untuk direktori
 aplikasi agar tautan tanpa ``index.php`` dapat berfungsi. Untuk server lain,
