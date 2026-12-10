@@ -10,7 +10,10 @@ lisensi pustaka tersedia dalam direktori tersebut. Composer tidak diperlukan
 untuk ekspor PDF.
 Skema dan akun awal diimpor secara terpisah; tidak ada berkas SQL di repositori.
 Gunakan hash yang dihasilkan oleh ``password_hash`` untuk password akun awal.
-URL lokal dikonfigurasi sebagai ``http://localhost/comargin/``. Pada Apache,
+Database lokal menggunakan nama ``cosentra``. Untuk instalasi yang sudah ada,
+cadangkan dan ekspor database lama, lalu impor ke database ``cosentra``.
+URL lokal dikonfigurasi sebagai ``http://localhost/co-sentra/``; sesuaikan
+nama direktori instalasi atau alias Apache dengan URL tersebut. Pada Apache,
 aktifkan ``mod_rewrite`` dan izinkan ``AllowOverride All`` untuk direktori
 aplikasi agar tautan tanpa ``index.php`` dapat berfungsi. Untuk server lain,
 konfigurasi rewrite ke ``index.php`` perlu disesuaikan.
@@ -38,7 +41,7 @@ serta ``max_allowed_packet`` MySQL/MariaDB minimal 8 MB.
 Sertakan tabel ``media`` dalam backup database.
 
 Owner dapat melihat laba; akses laba untuk admin dapat diaktifkan melalui
-``application/config/comargin.php``. Progres adalah jumlah bobot tahapan
+``application/config/cosentra.php``. Progres adalah jumlah bobot tahapan
 berstatus selesai; bobot proyek harus tepat 100%. Margin tidak tersedia jika
 nominal deal nol. Filter periode dashboard dan laporan menggunakan tanggal
 mulai proyek. Laporan PDF menggunakan TCPDF, dengan rekap keseluruhan pada

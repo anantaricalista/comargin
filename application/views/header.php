@@ -18,7 +18,7 @@ $new_project = $controller === 'projects' && $method === 'edit' && !$this->uri->
     <link rel="stylesheet" href="<?= base_url('assets/css/cobalance-layout.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/cobalance-buttons.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/cobalance-master.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/comargin.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/cosentra.css') ?>">
 </head>
 <body class="cb-layout">
 <script>document.body.classList.add('cb-sidebar-collapsed');</script>

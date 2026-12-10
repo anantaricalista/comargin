@@ -89,7 +89,7 @@ $autoload['drivers'] = array();
 |
 |	$autoload['helper'] = array('url', 'file');
 */
-$autoload['helper'] = array('url', 'form', 'security', 'comargin');
+$autoload['helper'] = array('url', 'form', 'security', 'cosentra');
 
 /*
 | -------------------------------------------------------------------
@@ -103,7 +103,7 @@ $autoload['helper'] = array('url', 'form', 'security', 'comargin');
 | config files.  Otherwise, leave it blank.
 |
 */
-$autoload['config'] = array('comargin');
+$autoload['config'] = array('cosentra');
 
 /*
 | -------------------------------------------------------------------
